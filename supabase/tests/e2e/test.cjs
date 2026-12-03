@@ -157,7 +157,7 @@ async function login(p, email) {
   check('B 설정: 연결 끊기 버튼은 공유 탭에만', await B.evaluate(() => document.querySelector('#acctOut').hidden))
   check('B 계정 문구(코드로 참여)', (await txt(B, '#acctState')).includes('초대 코드로 공유받은 근무표'), await txt(B, '#acctState'))
   await B.click('.nav button[data-screen="calendar"]')
-  check('B에게 A의 15일 야근 보임', (await txt(B, '.calday[data-date="2026-11-15"] .tag')) === '야근', await txt(B, '.calday[data-date="2026-11-15"] .tag'))
+  check('B에게 A의 15일 야근 보임', (await B.getAttribute('.calday[data-date="2026-11-15"]', 'aria-label')).endsWith('야근') && (await txt(B, '.calday[data-date="2026-11-15"] .tag')) === '야', await B.getAttribute('.calday[data-date="2026-11-15"]', 'aria-label'))
   await B.click('.calday[data-date="2026-11-16"]'); await wait(200)
   await shot(B, 'viewer-calendar')
   await B.click('.nav button[data-screen="home"]'); await wait(150); await shot(B, 'viewer-home')
@@ -195,7 +195,7 @@ async function login(p, email) {
   await A.click('.nav button[data-screen="calendar"]'); await A.click('.calday[data-date="2026-11-15"]'); await A.click('#resetShift'); await wait(900)
   check('A 초기화 서버 삭제', sql("select count(*) from overrides") === '0')
   await B.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }); document.dispatchEvent(new Event('visibilitychange')) }); await wait(900)
-  check('B 새로고침 후 15일 휴무', (await txt(B, '.calday[data-date="2026-11-15"] .tag')) === '휴무', await txt(B, '.calday[data-date="2026-11-15"] .tag'))
+  check('B 새로고침 후 15일 휴무', (await B.getAttribute('.calday[data-date="2026-11-15"]', 'aria-label')).endsWith('휴무') && (await txt(B, '.calday[data-date="2026-11-15"] .tag')) === '휴', await B.getAttribute('.calday[data-date="2026-11-15"]', 'aria-label'))
   // 7. B 나가기
   await open(B, 'family'); await B.click('#leaveBtn'); await wait(900)
   check('B 나간 뒤 읽기 전용 해제', !(await B.evaluate(() => document.documentElement.hasAttribute('data-readonly'))))

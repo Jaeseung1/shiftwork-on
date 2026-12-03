@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)"><title>교대온 · 근무표</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="교대온"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)"><title>교대온 · 근무표</title><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="교대온"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>try{var t=localStorage.getItem("shiftwork-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* 교대온 2.0 디자인: 벽에 붙여 색을 칠한 근무표(파스텔 바탕 + 같은 계열 진한 글자).
@@ -9,7 +9,7 @@
 :root{--page:#fff;--group:#f2f3f5;--card:#fff;--inset:#f2f3f5;--ink:#15171a;--body:#3d434c;--muted:#636a75;--line:#e6e8eb;--link:#2563eb;--on:#34c759;--danger:#d92d20;--nav:rgba(255,255,255,.94);
   --b1:#f6e2c2;--f1:#6b3d00;--b2:#e0ddf5;--f2:#33288f;--b3:#d5e8f3;--f3:#0f4c6e;--b4:#d8ede1;--f4:#145c37;
   --s1:#9a5a00;--s2:#4b40c0;--s3:#1a6b96;--s4:#1e7a48;
-  --font:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR',sans-serif;color-scheme:light}
+  --font:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR',sans-serif;color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0f1115;--group:#0f1115;--card:#1b1e24;--inset:#262a31;--ink:#f2f4f6;--body:#c3c9d1;--muted:#8b929c;--line:#2a2e36;--link:#6ea2ff;--on:#30d158;--danger:#ff6b6b;--nav:rgba(18,20,25,.94);--b1:#4f483e;--f1:#f2cd92;--b2:#424255;--f2:#bdb6f2;--b3:#3d4a55;--f3:#a9d6ef;--b4:#3f4e4b;--f4:#b2e6c7;--s1:#f2cd92;--s2:#bdb6f2;--s3:#a9d6ef;--s4:#b2e6c7;color-scheme:dark}}
 :root[data-theme="dark"]{--page:#0f1115;--group:#0f1115;--card:#1b1e24;--inset:#262a31;--ink:#f2f4f6;--body:#c3c9d1;--muted:#8b929c;--line:#2a2e36;--link:#6ea2ff;--on:#30d158;--danger:#ff6b6b;--nav:rgba(18,20,25,.94);--b1:#4f483e;--f1:#f2cd92;--b2:#424255;--f2:#bdb6f2;--b3:#3d4a55;--f3:#a9d6ef;--b4:#3f4e4b;--f4:#b2e6c7;--s1:#f2cd92;--s2:#bdb6f2;--s3:#a9d6ef;--s4:#b2e6c7;color-scheme:dark}
 *{box-sizing:border-box}
@@ -287,6 +287,38 @@ html[data-readonly] #alarmSoundPanel{display:none}
 .picks{display:grid;margin-top:14px}.pick{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0;border-top:1px solid var(--line);cursor:pointer}.pick:first-child{border-top:0}.pick input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--ink)}.pick span{display:flex;flex-direction:column;gap:2px;min-width:0}.pick b{font-size:16px}.pick small{font-size:13px;color:var(--muted);line-height:1.4}
 .sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}
 .demo{font-size:14px;color:var(--muted);margin-top:12px;text-align:center}
+/* 3.1 다듬기: 덜 투박하게. 굵기 한 단계 낮추고, 글꼴 Pretendard(인터넷 없으면 기기 글꼴), 칸 모서리·테두리를 가늘고 고르게 */
+.logo{font-size:21px;font-weight:750;letter-spacing:-.035em}
+.home-date{font-size:15px;font-weight:500}
+.page-title{font-weight:750;letter-spacing:-.035em}
+.hero{border-radius:24px;padding:20px 22px 22px}
+.hero-label{font-size:16px;font-weight:650}
+.status-badge{font-size:13px;font-weight:650;padding:5px 10px}
+.today-name{font-size:52px;font-weight:750;letter-spacing:-.045em;margin-top:8px}
+.today-hour{font-size:19px;font-weight:600;letter-spacing:-.01em;opacity:.92}
+.progress{height:6px}
+.progress-label{font-size:15px;font-weight:600}
+.next-row{padding:4px 4px}
+.next-row .shift-ico{width:44px;height:44px;border-radius:12px}
+.next-name{font-size:19px;font-weight:700}
+.shift-head{font-size:14px}
+.next-hour{font-size:15px;font-weight:500}
+.card-head{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.days,.days-head{gap:5px}
+.day{border-radius:11px;min-height:60px;gap:1px}
+.day .n{font-size:19px;font-weight:700;letter-spacing:-.02em}
+.day .s{font-size:13px;font-weight:550}
+.day.past{opacity:.4}
+.day.today{box-shadow:inset 0 0 0 2px var(--fg)}
+.month-nav strong{font-weight:700}
+.calnum{font-weight:600}
+.calday .tag{font-weight:600;border-radius:8px}
+.editor-title{font-weight:700}
+.panel h3,.invite h2,.sheet h3{font-weight:700}
+.invite-code strong{font-weight:700}
+.cycle-chip,.li-tag{font-weight:700}
+.next-name,.alarm-next b{letter-spacing:-.02em}
+.nav button{font-weight:600}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>

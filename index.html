@@ -328,6 +328,18 @@ html[data-readonly] #alarmSoundPanel{display:none}
 .day.today{box-shadow:inset 0 0 0 2px var(--ink)}
 .calday .tag{background:transparent;color:var(--fg);height:24px}
 .calday .tag.tag-휴{background:var(--bg)}
+
+/* 3.3 차분한 오늘 카드: 바탕은 무채색, 근무 이름·아이콘·진행 막대만 근무 색 */
+.hero{background:var(--inset);color:var(--ink)}
+.hero .shift-ico,.hero .today-name{color:var(--fg)}
+.hero .hero-label{color:var(--body)}
+.hero .today-hour{color:var(--ink)}
+.hero .status-badge{background:var(--card);color:var(--body)}
+.hero .progress{background:var(--line)}
+.hero .progress i{background:var(--fg)}
+.hero .progress-label{color:var(--body)}
+.hero .progress-label span:last-child{color:var(--ink)}
+.next-row .shift-ico{background:var(--inset);color:var(--fg,var(--muted))}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>

@@ -73,6 +73,53 @@ async function login(p, email) {
   check('코드가 생기면 복사·새 코드', (await txt(A, '#copyCode')) === '복사' && !(await A.evaluate(() => document.querySelector('#newInvite').hidden)), await txt(A, '#copyCode'))
   await shot(A, 'invite-modal')
   check('서버 모드 초대 창에 시제품 안내 없음', await A.evaluate(() => document.querySelector('#modal .demo').hidden))
+  // 3-0. 공유 고르기: 초대 코드·보기 전용 링크(기본 켬), 앱 받는 링크(기본 끔)
+  await A.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'http://127.0.0.1:' + (process.env.APP_PORT || 8765) })
+  check('공유 고르기 칸(코드·링크 켬, 앱 링크 끔)', await A.evaluate(() => !document.querySelector('#sharePicks').hidden && document.querySelector('#pickCode').checked && document.querySelector('#pickView').checked && !document.querySelector('#pickApp').checked))
+  await wait(400)
+  const vtoken = sql("select token from view_links order by created_at desc limit 1")
+  check('보기 전용 링크 미리 만듦(1시간)', /^[0-9a-f-]{36}$/.test(vtoken) && sql(`select abs(extract(epoch from expires_at - now()) - 3600) < 60 from view_links where token='${vtoken}'`) === 't', vtoken)
+  await A.click('#pickApp'); await A.click('#copyAgain'); await wait(300)
+  const shareMsg = await A.evaluate(() => navigator.clipboard.readText())
+  check('복사한 글에 링크·코드·앱 받기', shareMsg.includes(`view.html?t=${vtoken}`) && shareMsg.includes(`초대 코드 ${code}`) && shareMsg.includes('downloads/') && shareMsg.includes('홈 화면에 추가'), shareMsg.replace(/\n/g, ' / '))
+  check('복사하면 창 닫힘', await A.evaluate(() => !document.querySelector('#modal').classList.contains('open')))
+  await A.click('#copyCode'); await wait(300)
+  await A.click('#pickCode'); await A.click('#pickApp'); await A.click('#copyAgain'); await wait(300)
+  const onlyLink = await A.evaluate(() => navigator.clipboard.readText())
+  check('링크만 고르면 링크만 복사', onlyLink.includes('view.html?t=') && !onlyLink.includes('초대 코드') && !onlyLink.includes('downloads/'), onlyLink.replace(/\n/g, ' / '))
+  check('다시 열어도 같은 링크(1시간 안)', sql('select count(*) from view_links') === '1', sql('select count(*) from view_links'))
+  await A.click('#copyCode'); await wait(300)
+  await A.click('#pickView'); await A.click('#copyAgain'); await wait(300)
+  check('아무것도 안 고르면 복사 안 함', await A.evaluate(() => document.querySelector('#modal').classList.contains('open')) && (await txt(A, '#toast')).includes('하나 이상'), await txt(A, '#toast'))
+  await A.click('#pickCode'); await A.click('#pickView')
+  // 3-0-1. 앱 없는 사람: 링크로 열기(로그인 없이 anon으로 view_schedule)
+  const V = await ctx(b, false)
+  // 서버(now())와 같은 날짜로 맞춘다: view_schedule은 오늘 기준 7일 전~60일 뒤의 바꾼 근무만 준다
+  await V.clock.setSystemTime(new Date())
+  const vday = sql("select ((now() at time zone 'Asia/Seoul')::date + 2)::text")
+  sql(`insert into overrides (schedule_id, day, shift) select id, '${vday}', '조' from schedules on conflict (schedule_id, day) do update set shift = '조'`)
+  const vlabel = `${Number(vday.slice(5, 7))}월 ${Number(vday.slice(8))}일 조근`
+  await V.route('http://fake.local/rest/v1/rpc/view_schedule', async (route) => {
+    const tok = JSON.parse(route.request().postData() || '{}').p_token || ''
+    const out = /^[0-9a-f-]{36}$/.test(tok) ? sql(`set role anon; select coalesce(to_json(public.view_schedule('${tok}'))::text, 'null')`) : 'null'
+    await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: out.split('\n').pop() })
+  })
+  await V.route('http://fake.local/**', (route) => route.request().method() === 'OPTIONS' ? route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }) : route.fallback())
+  await V.goto(`http://127.0.0.1:${process.env.APP_PORT || 8765}/view.html?t=${vtoken}`); await wait(600)
+  const vtoday = sql("select (now() at time zone 'Asia/Seoul')::date::text"), cyc = ['일', '야', '조', '휴'], nm = { 일: '일근', 야: '야근', 조: '조근', 휴: '휴무' }
+  const expect = nm[cyc[((Date.parse(vtoday) - Date.parse('2026-11-12')) / 864e5 % 4 + 4) % 4]]
+  check('링크로 오늘 근무 보임(순환 계산)', (await txt(V, '#today')).includes(expect) && (await txt(V, '#today')).includes(`${Number(vtoday.slice(5, 7))}/${Number(vtoday.slice(8))}`), (await txt(V, '#today')) + ' 기대 ' + expect)
+  check('링크에 주인이 바꾼 근무 반영', await V.evaluate((l) => document.querySelector(`.cell[aria-label="${l}"]`) !== null, vlabel), vlabel)
+  check('링크에 만료 시각 표시', (await txt(V, '#badge')).includes('까지'), await txt(V, '#badge'))
+  sql(`delete from overrides where day = '${vday}'`) // 뒤 시험(위젯 전달)에 섞이지 않게 되돌린다
+  await shot(V, 'view-link')
+  sql(`update view_links set expires_at = now() - interval '1 second' where token='${vtoken}'`)
+  await V.reload(); await wait(600)
+  check('1시간 지난 링크는 막힘 + 앱 받기 안내', (await txt(V, '#msgTitle')).includes('시간이 지났') && await V.evaluate(() => !document.querySelector('#get').hidden && document.querySelector('#view').hidden), await txt(V, '#msgTitle'))
+  await shot(V, 'view-expired')
+  await V.goto(`http://127.0.0.1:${process.env.APP_PORT || 8765}/view.html?t=nope`); await wait(300)
+  check('틀린 링크 안내', (await txt(V, '#msgTitle')).includes('올바르지'), await txt(V, '#msgTitle'))
+  check('보기 페이지 오류 없음', !V.errors.length, V.errors.join(' | '))
   await A.click('#closeModal')
   // 3-1. 아이폰 단축어 주소
   await A.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'http://127.0.0.1:' + (process.env.APP_PORT || 8765) })

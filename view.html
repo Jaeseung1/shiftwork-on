@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>교대온 근무표 보기</title>
+<meta name="description" content="앱 없이 보는 교대 근무표(보기 전용, 1시간 동안 열려요)">
+<meta property="og:title" content="교대온 근무표">
+<meta property="og:description" content="앱 없이 눌러서 보는 근무표예요. 1시간 동안 볼 수 있어요.">
+<meta property="og:image" content="https://jaeseung1.github.io/shiftwork-on/icons/icon-512.png">
+<meta property="og:type" content="website">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+/* 앱(index.html)과 같은 색 토큰 */
+:root{--page:#fff;--group:#f2f3f5;--card:#fff;--inset:#f2f3f5;--ink:#15171a;--body:#3d434c;--muted:#636a75;--line:#e6e8eb;--link:#2563eb;
+--b1:#ffdca8;--f1:#6b3d00;--b2:#d6d1ff;--f2:#33288f;--b3:#c4e6fa;--f3:#0f4c6e;--b4:#cdf2db;--f4:#145c37;
+--font:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR',sans-serif}
+@media(prefers-color-scheme:dark){:root{--page:#0f1115;--group:#0f1115;--card:#1b1e24;--inset:#262a31;--ink:#f2f4f6;--body:#c3c9d1;--muted:#8b929c;--line:#2a2e36;--link:#6ea2ff;
+--b1:#4f483e;--f1:#f2cd92;--b2:#424255;--f2:#bdb6f2;--b3:#3d4a55;--f3:#a9d6ef;--b4:#3f4e4b;--f4:#b2e6c7}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--group);color:var(--ink);font-family:var(--font);letter-spacing:-.01em;word-break:keep-all;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+main{max-width:480px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 16px 40px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:4px}
+.logo{font-size:22px;font-weight:800;letter-spacing:-.03em}
+.badge{font-size:13px;font-weight:700;color:var(--muted);background:var(--card);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.sub{margin:0 0 18px;color:var(--muted);font-size:15px;line-height:1.5}
+.card{background:var(--card);border-radius:16px;padding:18px 16px;margin-bottom:12px}
+[data-shift="일"]{--bg:var(--b1);--fg:var(--f1)}[data-shift="야"]{--bg:var(--b2);--fg:var(--f2)}[data-shift="조"]{--bg:var(--b3);--fg:var(--f3)}[data-shift="휴"]{--bg:var(--b4);--fg:var(--f4)}
+.days{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.day{background:var(--bg);color:var(--fg);border-radius:16px;padding:16px;min-height:118px;display:flex;flex-direction:column;gap:4px}
+.day small{font-size:14px;font-weight:600;opacity:.85}
+.day b{font-size:30px;font-weight:800;letter-spacing:-.03em;margin-top:auto}
+.day span{font-size:14px;font-weight:600;line-height:1.4}
+h2{font-size:17px;margin:0 0 12px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.grid .wd{font-size:12px;color:var(--muted);font-weight:600;padding-bottom:4px}
+.cell{border-radius:10px;padding:6px 0 7px;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+.cell i{font-style:normal;font-size:12px;font-weight:600;opacity:.8}
+.cell b{font-size:15px;font-weight:800}
+.cell.past{opacity:.45}
+.cell.today{box-shadow:inset 0 0 0 2px var(--fg)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--muted);line-height:1.4}
+.note{font-size:13px;color:var(--muted);line-height:1.6;margin:4px 4px 0}
+.msg h1{font-size:22px;margin:0 0 8px;letter-spacing:-.03em}
+.msg p{margin:0 0 16px;color:var(--body);font-size:15px;line-height:1.6}
+.btn{display:flex;align-items:center;justify-content:center;height:52px;border-radius:12px;background:var(--ink);color:var(--page);font-weight:700;font-size:16px;text-decoration:none;margin-top:8px}
+.btn.soft{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.get{margin-top:20px}
+.get h2{font-size:15px;color:var(--muted);font-weight:700;margin:0 4px 8px}
+</style></head>
+<body><main>
+<div class="top"><div class="logo">교대온</div><span class="badge" id="badge" hidden></span></div>
+<p class="sub" id="sub">근무표를 불러오는 중이에요…</p>
+
+<div id="view" hidden>
+  <div class="days"><div class="day" id="today"></div><div class="day" id="tomorrow"></div></div>
+  <div class="card"><h2>4주 근무</h2><div class="grid" id="grid"></div>
+    <div class="legend"><span>일근 08:30–17:30</span><span>야근 17:30–다음 날 08:30</span><span>조근 야근 끝나는 날</span></div></div>
+  <p class="note">시각은 한국 시간이에요. 볼 수만 있어요. 주인이 근무를 바꾸면 새로 고칠 때 반영돼요.</p>
+</div>
+
+<div class="card msg" id="msg" hidden><h1 id="msgTitle"></h1><p id="msgText"></p></div>
+
+<div class="get" id="get" hidden><h2>앱으로 계속 보려면</h2>
+  <div class="card"><a class="btn" href="downloads/">갤럭시 앱 받기</a><a class="btn soft" href="./">아이폰·PC 웹 앱 열기</a>
+  <p class="note" style="margin:10px 0 0">아이폰은 Safari로 열고 공유 → 홈 화면에 추가를 눌러요. 그다음 주인에게 받은 초대 코드를 넣으면 계속 볼 수 있어요.</p></div>
+</div>
+</main>
+<script src="config.js"></script>
+<script>
+(() => {
+  const cfg = window.SHIFTWORK_CONFIG || {}
+  const $ = (s) => document.getElementById(s)
+  const cycle = ['일', '야', '조', '휴'], names = { 일: '일근', 야: '야근', 조: '조근', 휴: '휴무' }
+  const range = { 일: '08:30 – 17:30', 야: '17:30 – 다음 날 08:30', 조: '전날 17:30 – 08:30', 휴: '쉬는 날' }
+  const WD = ['일', '월', '화', '수', '목', '금', '토']
+  const token = new URLSearchParams(location.search).get('t') || ''
+  let data = null, expiry = null
+
+  // 날짜는 한국 날짜(YYYY-MM-DD) 문자열로 다룬다
+  const kstToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)
+  const addDays = (k, n) => { const [y, m, d] = k.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10) }
+  const diff = (a, b) => (Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 864e5
+  const dow = (k) => new Date(k + 'T00:00:00Z').getUTCDay()
+  const shiftOn = (k) => data.ov[k] || cycle[(((cycle.indexOf(data.anchor_shift) + diff(k, data.anchor_date)) % 4) + 4) % 4]
+  const hm = (d) => d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Seoul' })
+
+  function show(title, text, withGet = true) {
+    $('view').hidden = true
+    $('badge').hidden = true
+    $('sub').hidden = true
+    $('msgTitle').textContent = title
+    $('msgText').textContent = text
+    $('msg').hidden = false
+    $('get').hidden = !withGet
+  }
+
+  function dayCard(el, label, k) {
+    const s = shiftOn(k), [, m, d] = k.split('-').map(Number)
+    el.dataset.shift = s
+    el.innerHTML = ''
+    const add = (tag, t) => { const x = document.createElement(tag); x.textContent = t; el.append(x) }
+    add('small', `${label} ${m}/${d}(${WD[dow(k)]})`)
+    add('b', names[s])
+    add('span', range[s])
+  }
+
+  function render() {
+    const today = kstToday()
+    dayCard($('today'), '오늘', today)
+    dayCard($('tomorrow'), '내일', addDays(today, 1))
+    const grid = $('grid')
+    grid.innerHTML = ''
+    for (const w of ['월', '화', '수', '목', '금', '토', '일']) { const x = document.createElement('div'); x.className = 'wd'; x.textContent = w; grid.append(x) }
+    const start = addDays(today, -((dow(today) + 6) % 7)) // 이번 주 월요일
+    for (let i = 0; i < 28; i++) {
+      const k = addDays(start, i), s = shiftOn(k), c = document.createElement('div')
+      c.className = 'cell' + (k < today ? ' past' : '') + (k === today ? ' today' : '')
+      c.dataset.shift = s
+      c.setAttribute('aria-label', `${Number(k.slice(5, 7))}월 ${Number(k.slice(8))}일 ${names[s]}`)
+      const n = document.createElement('i'); n.textContent = Number(k.slice(8))
+      const b = document.createElement('b'); b.textContent = s
+      c.append(n, b)
+      grid.append(c)
+    }
+    $('badge').textContent = `${hm(expiry)}까지 볼 수 있어요`
+    $('badge').hidden = false
+    $('sub').textContent = '공유받은 근무표예요 · 보기 전용'
+    $('view').hidden = false
+  }
+
+  async function load() {
+    if (!/^[0-9a-f-]{36}$/i.test(token)) return show('링크가 올바르지 않아요', '받은 링크 전체가 복사됐는지 확인해 주세요.')
+    if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) return show('서버에 연결할 수 없어요', '잠시 뒤 다시 열어 주세요.', false)
+    let j
+    try {
+      const r = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/view_schedule`, {
+        method: 'POST',
+        headers: { apikey: cfg.supabaseAnonKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_token: token }),
+        cache: 'no-store',
+      })
+      if (!r.ok) throw new Error(r.status)
+      j = await r.json()
+    } catch (e) {
+      if (data) return // 새로 고침만 실패하면 보던 화면을 그대로 둔다
+      return show('근무표를 불러오지 못했어요', '인터넷 연결을 확인하고 다시 열어 주세요.', false)
+    }
+    if (!j) return show('링크 시간이 지났어요', '보기 전용 링크는 1시간 동안만 열려요. 근무표 주인에게 새 링크를 받아 주세요.')
+    const ov = {}
+    for (const o of j.overrides || []) ov[o.day] = o.shift
+    data = { anchor_date: j.anchor_date, anchor_shift: j.anchor_shift, ov }
+    expiry = new Date(j.expires_at)
+    render()
+  }
+
+  // 1시간이 지나면 화면을 닫고, 그 전에는 5분마다 새로 받는다
+  setInterval(() => {
+    if (expiry && Date.now() >= expiry.getTime()) { expiry = null; data = null; show('링크 시간이 지났어요', '보기 전용 링크는 1시간 동안만 열려요. 근무표 주인에게 새 링크를 받아 주세요.') }
+  }, 15e3)
+  setInterval(() => { if (data) load() }, 5 * 60e3)
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && data) load() })
+  load()
+})()
+</script>
+</body></html>

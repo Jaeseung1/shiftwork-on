@@ -347,6 +347,32 @@ html[data-readonly] #alarmSoundPanel{display:none}
 #nextCard[data-shift="조"] .next-hour{display:none}
 .day .s,.calday .tag{font-size:14px;font-weight:650}
 .calday .tag{width:30px;height:26px;border-radius:99px}
+
+/* 3.5 예쁘게: 홈을 회색 바탕 + 흰 카드로(설정 화면과 같은 짜임) */
+body:has(#screen-home.active){background:var(--group)}
+#screen-home{gap:10px}
+.hero,.next-row,.week-card{background:var(--card);border-radius:22px}
+.hero{padding:20px 20px 22px}
+.hero .shift-ico{width:34px;height:34px;border-radius:50%;background:var(--bg);display:grid;place-items:center}
+.hero-top .shift-ico .ico{width:19px;height:19px}
+.hero .hero-label{font-size:15px;color:var(--muted)}
+.hero .status-badge{background:var(--inset)}
+.hero .progress{background:var(--inset);height:8px}
+.next-row{padding:14px 18px}
+.next-row .shift-ico{background:var(--bg);border-radius:50%;width:42px;height:42px}
+.week-card{padding:18px 14px 16px;gap:12px}
+.week-card .card-head{font-size:16px;padding:0 4px}
+.day{background:transparent;min-height:58px;border-radius:14px}
+.day.tag-휴{background:var(--bg)}
+.day.today{background:var(--ink);box-shadow:none}
+.day.today .n,.day.today .s{color:var(--page)}
+body:has(#screen-calendar.active){background:var(--group)}
+.month-card{background:var(--card);border-radius:22px;padding:16px 10px 10px}
+.month-card .month-nav{padding:0 6px}
+.month-buttons button{background:var(--inset)}
+.editor{background:var(--card);border-radius:22px}
+.editor .seg button{background:var(--inset);box-shadow:none}
+.editor .soft{background:var(--inset);box-shadow:none}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>

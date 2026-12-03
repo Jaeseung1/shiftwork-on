@@ -401,15 +401,17 @@ function shareText(kind) {
   return `교대온으로 제 근무표를 같이 봐요.\n\n1) 앱 받기\n갤럭시: ${base}downloads/\n아이폰: ${base} 를 Safari로 열고 공유 → 홈 화면에 추가\n\n2) 앱의 설정 > 초대 코드로 보기에서 코드 ${code} 넣기${until}`
 }
 
-// 휴대폰 공유 창(카카오톡·문자 고르기)이 있으면 그걸로, 없으면(갤럭시 앱·PC) 복사
-const canShare = () => typeof navigator.share === 'function' && !window.ShiftBridge
+// 휴대폰 공유 창(카카오톡·문자 고르기)이 있으면 그걸로, 없으면(갤럭시 앱 1.5 이하·PC) 복사. 갤럭시 앱은 1.6부터 ShiftBridge.share
+const bridgeShare = () => typeof window.ShiftBridge?.share === 'function'
+const canShare = () => bridgeShare() || (typeof navigator.share === 'function' && !window.ShiftBridge)
 function sendShare(kind) {
   if (kind === 'view' && !st.viewLink) return st.viewLinkFailed ? ensureViewLink() : undefined
   const text = shareText(kind)
   const close = () => $('#modal').classList.remove('open')
   const copied = () => { close(); app.toast('복사했어요. 카카오톡이나 문자에 붙여 넣어 주세요') }
   const copy = () => (navigator.clipboard?.writeText ? navigator.clipboard.writeText(text).then(copied, () => fallbackCopy(text, copied)) : fallbackCopy(text, copied))
-  if (canShare()) return navigator.share({ text }).then(close, (e) => { if (e?.name !== 'AbortError') copy() })
+  if (bridgeShare()) { try { window.ShiftBridge.share(text); return close() } catch (e) { console.warn('[교대온] 공유', e) } }
+  if (canShare() && !window.ShiftBridge) return navigator.share({ text }).then(close, (e) => { if (e?.name !== 'AbortError') copy() })
   copy()
 }
 

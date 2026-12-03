@@ -47,6 +47,16 @@ public final class ShiftBridge {
         return BuildConfig.VERSION_CODE;
     }
 
+    /** 근무표 보내기(1.6~): 폰의 공유 창(카카오톡·문자 등)을 연다 */
+    @JavascriptInterface
+    public void share(String text) {
+        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+        Intent chooser = Intent.createChooser(send, "근무표 보내기");
+        Activity a = activity.get();
+        if (a != null) a.runOnUiThread(() -> a.startActivity(chooser));
+        else ctx.startActivity(chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    }
+
     @JavascriptInterface
     public void setRemote(String json) {
         Store.saveRemote(ctx, json);

@@ -65,6 +65,7 @@ cd android
 - 그래서 **main에 올리는 화면 변경은 1~2분 뒤 모든 갤럭시 앱에 바로 반영된다.** 올리기 전에 시험을 꼭 돌린다.
 - 위젯 모양, 자바 코드 같은 앱 자체 변경만 새 APK가 필요하다. 앱이 APK를 받거나 설치하지는 않는다(다른 앱 설치 권한은 삼성 보안 기능이 피싱으로 볼 수 있어 넣지 않음).
 - 1.3(2026-11-16): 위젯·알람 화면 색을 앱 2.0 파스텔에 맞춤(values/colors.xml, values-night/colors.xml). 알람 화면 "5분 뒤" 버튼은 연회색(흰 바탕에 묻히지 않게).
+- 1.6(2026-12-03): 근무표 보내기 공유 창. 화면(sync.js `sendShare`)이 `ShiftBridge.share(text)`를 부르면 폰의 공유 창(Intent.ACTION_SEND, 카카오톡·문자 등)을 연다. 1.5 이하 앱은 이 기능이 없어 화면이 복사로 대신한다.
 - 새 APK 올리는 순서: versionCode 올리기 → 새 키로 assembleRelease → `downloads/app-<버전>.apk`(예전 것 지우기) → `downloads/version.json` → main.
 
 ## 새 버전 알림 (2026-11-16, 사용자 요청으로 다시 넣음)

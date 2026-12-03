@@ -319,6 +319,15 @@ html[data-readonly] #alarmSoundPanel{display:none}
 .cycle-chip,.li-tag{font-weight:700}
 .next-name,.alarm-next b{letter-spacing:-.02em}
 .nav button{font-weight:600}
+
+/* 3.2 덜 난잡하게: 칸 바탕은 무채색, 근무는 글자색으로. 바탕색은 휴무에만 */
+.day{background:var(--inset);color:var(--ink)}
+.day .s{color:var(--fg)}
+.day.tag-휴{background:var(--bg)}
+.day.tag-휴 .n{color:var(--fg)}
+.day.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.calday .tag{background:transparent;color:var(--fg);height:24px}
+.calday .tag.tag-휴{background:var(--bg)}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>

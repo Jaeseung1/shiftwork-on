@@ -370,6 +370,15 @@ html[data-readonly] #alarmSoundPanel{display:none}
 .editor{background:transparent;border-radius:0;padding:4px 4px 0}
 .editor .seg button{background:var(--inset);box-shadow:none}
 .editor .soft{background:var(--inset);box-shadow:none}
+
+/* 3.6 일근을 가장 잘 보이게: 색 바탕은 일근에만, 휴무는 글자색만 */
+.day.tag-휴,.calday .tag.tag-휴{background:transparent}
+.day.tag-일,.calday .tag.tag-일{background:var(--bg)}
+.day.tag-일 .n,.day.tag-일 .s{color:var(--fg)}
+.day.today .n,.day.today .s{color:var(--page)}
+.day.tag-휴 .n{color:var(--ink)}
+.day.tag-휴 .s{color:var(--fg)}
+.day.past .n{color:var(--ink)}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>

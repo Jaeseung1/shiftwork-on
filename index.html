@@ -379,6 +379,29 @@ html[data-readonly] .editor-back{display:none}
 /* 아래 탭 */
 .nav button{font-weight:600}
 .nav button.active .nav-icon{background:var(--inset)}
+
+/* 근무표 보내기: 큰 버튼 하나 누르면 바로 공유 창(또는 복사) */
+.share-opts{display:grid;gap:8px;margin-top:16px}
+.share-opt{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:12px 16px;border:0;border-radius:16px;background:var(--inset);text-align:left;color:var(--ink)}
+.share-opt:disabled{opacity:.55;cursor:default}
+.share-opt:not(:disabled):active{transform:scale(.98)}
+@media(hover:hover){.share-opt:not(:disabled):hover{filter:brightness(.97)}}
+.so-ico{width:40px;height:40px;border-radius:50%;background:var(--card);color:var(--ink);display:grid;place-items:center;flex:none}
+.so-text{display:grid;gap:2px;min-width:0}
+.so-text b{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.so-text small{font-size:14px;color:var(--muted);line-height:1.4}
+.sheet-actions:has(#copyAgain[hidden]){grid-template-columns:1fr;margin-top:12px}
+.sheet-actions:has(#copyAgain[hidden]) #closeModal{background:none;color:var(--muted)}
+
+/* 달력 잘 보이게: 모든 근무를 알약 칸으로(일근은 진하게, 야근·조근은 옅게, 휴무는 테두리만), 글자 크게 */
+.calendar{gap:12px 2px}
+.calday{height:72px;grid-template-rows:32px 30px;align-content:center;row-gap:2px}
+.calnum{font-size:17px}
+.calday .tag{width:38px;height:28px;font-size:15px;font-weight:700}
+.calday .tag.tag-야,.calday .tag.tag-조{background:color-mix(in srgb,var(--bg) 70%,var(--page));color:var(--fg)}
+.calday .tag.tag-휴{background:transparent;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tx) 45%,transparent);color:var(--tx);font-weight:600}
+.calday .tag.tag-일{font-weight:750}
+.week div{font-size:14px}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -392,6 +415,7 @@ html[data-readonly] .editor-back{display:none}
 <symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></symbol>
 <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></symbol>
 <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol><symbol id="i-login" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
 <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
 </defs></svg>
 <div class="app">
@@ -459,7 +483,7 @@ html[data-readonly] .editor-back{display:none}
 <button data-screen="settings"><span class="nav-icon"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg></span><span>설정</span></button>
 </nav>
 <div class="toast" id="toast" role="status"></div>
-<div class="modal-back" id="modal"><section class="sheet" role="dialog" aria-labelledby="sheetTitle"><h3 id="sheetTitle">초대 코드가 복사됐어요</h3><p id="modalText">코드를 보내고, 받은 사람은 앱의 설정 > 초대 코드로 보기에서 넣으면 돼요.</p><div class="picks" id="sharePicks" hidden><label class="pick"><input type="checkbox" id="pickCode" checked><span><b>초대 코드</b><small id="pickCodeSub">앱에서 계속 봐요</small></span></label><label class="pick"><input type="checkbox" id="pickView" checked><span><b>보기 전용 링크</b><small id="pickViewSub">앱 없이 눌러서 봐요 · 1시간 동안</small></span></label><label class="pick"><input type="checkbox" id="pickApp"><span><b>앱 받는 링크</b><small>갤럭시 앱 · 아이폰 웹 앱</small></span></label></div><div class="sheet-actions"><button class="soft" id="closeModal">닫기</button><button class="primary" id="copyAgain">코드 다시 복사</button></div><div class="demo">디자인 시제품이라 초대·서버 연결은 실제로 동작하지 않아요.</div></section></div>
+<div class="modal-back" id="modal"><section class="sheet" role="dialog" aria-labelledby="sheetTitle"><h3 id="sheetTitle">초대 코드가 복사됐어요</h3><p id="modalText">코드를 보내고, 받은 사람은 앱의 설정 > 초대 코드로 보기에서 넣으면 돼요.</p><div class="share-opts" id="shareOpts" hidden><button type="button" class="share-opt" id="shareView"><span class="so-ico" aria-hidden="true"><svg class="ico s"><use href="#i-link"/></svg></span><span class="so-text"><b>1시간 보기 링크</b><small id="shareViewSub">앱 없이 바로 봐요</small></span></button><button type="button" class="share-opt" id="shareCode"><span class="so-ico" aria-hidden="true"><svg class="ico s"><use href="#i-key"/></svg></span><span class="so-text"><b>초대 코드</b><small id="shareCodeSub">앱에서 계속 봐요</small></span></button><button type="button" class="share-opt" id="shareNew"><span class="so-ico" aria-hidden="true"><svg class="ico s"><use href="#i-download"/></svg></span><span class="so-text"><b>처음 쓰는 사람</b><small>앱 받는 법 + 초대 코드</small></span></button></div><div class="sheet-actions"><button class="soft" id="closeModal">닫기</button><button class="primary" id="copyAgain">코드 다시 복사</button></div><div class="demo">디자인 시제품이라 초대·서버 연결은 실제로 동작하지 않아요.</div></section></div>
 </div>
 <script src="config.js"></script>
 <script>
@@ -467,7 +491,7 @@ html[data-readonly] .editor-back{display:none}
 const EDIT_TO={일:'일근으로',야:'야근으로',조:'조근으로',휴:'휴무로'};function openEditor(){const k=data.selected;$('#editorTitle').textContent=`${Number(k.slice(5,7))}월 ${Number(k.slice(-2))}일 (${wd(k)})`;$('#resetShift').hidden=!data.overrides?.[k];$('#editor').classList.add('open')}function closeEditor(){$('#editor').classList.remove('open')}function renderCalendar(){const m=data.month,y=m.getUTCFullYear(),mo=m.getUTCMonth();$('#monthTitle').textContent=`${y}년 ${mo+1}월`;$('#week').innerHTML=['일','월','화','수','목','금','토'].map(x=>`<div>${x}</div>`).join('');const first=new Date(Date.UTC(y,mo,1)),start=new Date(Date.UTC(y,mo,1-first.getUTCDay())),today=kstDate(now),cells=Math.ceil((first.getUTCDay()+new Date(Date.UTC(y,mo+1,0)).getUTCDate())/7)*7;let html='';for(let i=0;i<cells;i++){const d=new Date(start);d.setUTCDate(start.getUTCDate()+i);const id=fmt(d),s=shiftOn(id),cl=['calday',d.getUTCMonth()!==mo?'dim':'',d.getUTCDay()===0?'sun':d.getUTCDay()===6?'sat':'',id===today?'today':'',id===data.selected?'sel':''].filter(Boolean).join(' ');html+=`<button type="button" class="${cl}" data-date="${id}" aria-label="${d.getUTCMonth()+1}월 ${d.getUTCDate()}일 ${names[s]}"><span class="calnum">${d.getUTCDate()}</span><span class="tag tag-${s}">${s}</span></button>`}$('#calendar').innerHTML=html;document.querySelectorAll('.calday').forEach(e=>e.onclick=()=>{data.selected=e.dataset.date;openEditor();$('#editShift').value=shiftOn(data.selected);syncSeg();$('#timezoneSummary').textContent=timezoneSummary(data.selected,shiftOn(data.selected));renderCalendar()})}
 function persist(){localStorage.setItem(key,JSON.stringify({anchor:data.anchor,anchorShift:data.anchorShift,overrides:data.overrides,invite:data.invite}));renderHome();renderCalendar();window.shiftApp?.onChange?.()}
 // 코드가 있으면 '복사'와 '새 코드', 없으면 '코드 만들기'만
-function inviteUi(){const has=/^[A-Z0-9]{6}$/.test($('#inviteCode').textContent.trim());$('#copyCode').textContent=has?'복사':'코드 만들기';$('#inviteCode').parentNode.classList.toggle('empty',!has);$('#newInvite').hidden=!has}
+function inviteUi(){const has=/^[A-Z0-9]{6}$/.test($('#inviteCode').textContent.trim());$('#copyCode').textContent=has?'보내기':'코드 만들기';$('#inviteCode').parentNode.classList.toggle('empty',!has);$('#newInvite').hidden=!has}
 function genCode(){const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let out='';for(let i=0;i<6;i++)out+=c[Math.floor(Math.random()*c.length)];data.invite=out;$('#inviteCode').textContent=out;persist();showToast('초대 코드 화면 시연용으로 생성됨')}
 // 설정 안 항목 화면(설정 첫 화면의 줄을 누르면 들어감). 아래 탭은 '설정'이 켜진 채로 둔다
 const SUBS=['account','pattern','hours','family','join','alarm','sound','lock','ios'];

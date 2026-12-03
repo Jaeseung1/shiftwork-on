@@ -353,8 +353,6 @@ function bindUI() {
     if (!st.inviteReady) return
     openShareSheet()
   }
-  // 보기 전용 링크를 켜면 미리 만들어 둔다(아이폰 Safari는 누른 순간에만 복사를 허락해서 복사 때 기다릴 수 없다)
-  $('#pickView').onchange = () => { if ($('#pickView').checked) ensureViewLink() }
 }
 
 // ---- 공유 고르기: 초대 코드 / 보기 전용 링크(1시간) / 앱 받는 링크 ----
@@ -367,64 +365,65 @@ function webBase() {
 function kTime(d) { return d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' }) }
 function kDate(d) { return `${d.getMonth() + 1}월 ${d.getDate()}일` }
 
+// 보기 전용 링크는 창을 열 때 미리 만든다(아이폰 Safari는 누른 순간에만 공유·복사를 허락해서 누른 뒤 기다릴 수 없다)
 async function ensureViewLink() {
   // 다른 계정으로 바뀌었으면 예전 링크는 버린다
   if (st.viewLink && st.viewLink.sid !== st.schedule?.id) st.viewLink = null
   // 남은 시간이 50분 넘게 있으면 그대로 쓴다
-  if (st.viewLink && new Date(st.viewLink.expires_at) - Date.now() > 50 * 60e3) return renderPicks()
+  if (st.viewLink && new Date(st.viewLink.expires_at) - Date.now() > 50 * 60e3) return renderShareOpts()
   if (st.viewLinkBusy) return st.viewLinkBusy
-  $('#pickViewSub').textContent = '링크 만드는 중…'
+  st.viewLink = null
+  st.viewLinkFailed = false
+  renderShareOpts()
   st.viewLinkBusy = st.client.rpc('create_view_link').then(({ data, error }) => {
     st.viewLinkBusy = null
     if (error || !data?.token) {
-      st.viewLink = null
-      $('#pickViewSub').textContent = '링크를 만들지 못했어요. 다시 켜 보세요'
-      $('#pickView').checked = false
+      st.viewLinkFailed = true
       console.warn('[교대온] 보기 링크', error)
-      return
-    }
-    st.viewLink = { ...data, sid: st.schedule?.id }
-    renderPicks()
+    } else st.viewLink = { ...data, sid: st.schedule?.id }
+    renderShareOpts()
   })
   return st.viewLinkBusy
 }
 
-function renderPicks() {
-  if (st.inviteExpires) $('#pickCodeSub').textContent = `${app.data.invite} · 앱에서 계속 봐요 · ${kDate(st.inviteExpires)}까지 넣을 수 있어요`
-  else $('#pickCodeSub').textContent = `${app.data.invite} · 앱에서 계속 봐요`
-  if (st.viewLink) $('#pickViewSub').textContent = `앱 없이 눌러서 봐요 · ${kTime(new Date(st.viewLink.expires_at))}까지`
+function renderShareOpts() {
+  $('#shareCodeSub').textContent = `앱에서 계속 봐요 · ${app.data.invite}`
+  const v = $('#shareView')
+  if (st.viewLink) { v.disabled = false; $('#shareViewSub').textContent = `앱 없이 바로 봐요 · ${kTime(new Date(st.viewLink.expires_at))}까지` }
+  else if (st.viewLinkFailed) { v.disabled = false; $('#shareViewSub').textContent = '못 만들었어요 · 눌러서 다시' }
+  else { v.disabled = true; $('#shareViewSub').textContent = '링크 만드는 중…' }
 }
 
-function shareText() {
-  const base = webBase(), parts = ['교대온 근무표를 보내요.']
-  if ($('#pickView').checked && st.viewLink) {
-    parts.push(`▶ 앱 없이 바로 보기 (${kTime(new Date(st.viewLink.expires_at))}까지, 1시간)\n${base}view.html?t=${st.viewLink.token}`)
-  }
-  if ($('#pickCode').checked) {
-    parts.push(`▶ 앱에서 계속 보기: 초대 코드 ${app.data.invite}\n앱의 설정 > 초대 코드로 보기에서 넣어 주세요${st.inviteExpires ? ` (${kDate(st.inviteExpires)}까지)` : ''}`)
-  }
-  if ($('#pickApp').checked) {
-    parts.push(`▶ 앱 받기\n갤럭시: ${base}downloads/\n아이폰: ${base} 를 Safari로 열고 공유 → 홈 화면에 추가`)
-  }
-  return parts.length > 1 ? parts.join('\n\n') : ''
+function shareText(kind) {
+  const base = webBase(), code = app.data.invite, until = st.inviteExpires ? ` (${kDate(st.inviteExpires)}까지)` : ''
+  if (kind === 'view') return `교대온 근무표예요. 눌러서 바로 볼 수 있어요 (${kTime(new Date(st.viewLink.expires_at))}까지)\n${base}view.html?t=${st.viewLink.token}`
+  if (kind === 'code') return `교대온 초대 코드: ${code}\n앱의 설정 > 초대 코드로 보기에서 넣어 주세요${until}`
+  return `교대온으로 제 근무표를 같이 봐요.\n\n1) 앱 받기\n갤럭시: ${base}downloads/\n아이폰: ${base} 를 Safari로 열고 공유 → 홈 화면에 추가\n\n2) 앱의 설정 > 초대 코드로 보기에서 코드 ${code} 넣기${until}`
+}
+
+// 휴대폰 공유 창(카카오톡·문자 고르기)이 있으면 그걸로, 없으면(갤럭시 앱·PC) 복사
+const canShare = () => typeof navigator.share === 'function' && !window.ShiftBridge
+function sendShare(kind) {
+  if (kind === 'view' && !st.viewLink) return st.viewLinkFailed ? ensureViewLink() : undefined
+  const text = shareText(kind)
+  const close = () => $('#modal').classList.remove('open')
+  const copied = () => { close(); app.toast('복사했어요. 카카오톡이나 문자에 붙여 넣어 주세요') }
+  const copy = () => (navigator.clipboard?.writeText ? navigator.clipboard.writeText(text).then(copied, () => fallbackCopy(text, copied)) : fallbackCopy(text, copied))
+  if (canShare()) return navigator.share({ text }).then(close, (e) => { if (e?.name !== 'AbortError') copy() })
+  copy()
 }
 
 function openShareSheet() {
-  $('#sheetTitle').textContent = '무엇을 보낼까요?'
-  $('#modalText').textContent = '고른 것을 한 번에 복사해요. 카카오톡이나 문자에 붙여 넣으면 돼요.'
-  $('#sharePicks').hidden = false
-  $('#copyAgain').textContent = '복사'
+  $('#sheetTitle').textContent = '누구에게 보낼까요?'
+  $('#modalText').textContent = canShare() ? '고르면 카카오톡·문자로 바로 보낼 수 있어요' : '고르면 복사돼요. 카카오톡이나 문자에 붙여 넣어 주세요'
+  $('#shareOpts').hidden = false
+  $('#copyAgain').hidden = true
   $('#modal .demo').hidden = true // "시제품이라 동작하지 않아요" 안내는 서버 없는 모드에서만
-  renderPicks()
-  if ($('#pickView').checked) ensureViewLink()
-  $('#copyAgain').onclick = () => {
-    if ($('#pickView').checked && !st.viewLink) return app.toast('링크를 만드는 중이에요. 잠시 뒤 다시 눌러 주세요')
-    const text = shareText()
-    if (!text) return app.toast('보낼 것을 하나 이상 골라 주세요')
-    const done = () => { $('#modal').classList.remove('open'); app.toast('복사했어요. 원하는 곳에 붙여 넣어 주세요') }
-    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done))
-    else fallbackCopy(text, done)
-  }
+  $('#shareView').onclick = () => sendShare('view')
+  $('#shareCode').onclick = () => sendShare('code')
+  $('#shareNew').onclick = () => sendShare('new')
+  renderShareOpts()
+  ensureViewLink()
   $('#modal').classList.add('open')
 }
 

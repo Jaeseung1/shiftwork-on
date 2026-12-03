@@ -348,29 +348,26 @@ html[data-readonly] #alarmSoundPanel{display:none}
 .day .s,.calday .tag{font-size:14px;font-weight:650}
 .calday .tag{width:30px;height:26px;border-radius:99px}
 
-/* 3.5 예쁘게: 홈을 회색 바탕 + 흰 카드로(설정 화면과 같은 짜임) */
-body:has(#screen-home.active){background:var(--group)}
-#screen-home{gap:10px}
-.hero,.next-row,.week-card{background:var(--card);border-radius:22px}
-.hero{padding:20px 20px 22px}
-.hero .shift-ico{width:34px;height:34px;border-radius:50%;background:var(--bg);display:grid;place-items:center}
-.hero-top .shift-ico .ico{width:19px;height:19px}
+/* 3.5 카드 없이: 흰 바탕, 글자와 가는 선으로 나눔 */
+#screen-home{gap:0}
+.hero,.next-row,.week-card{background:transparent;border-radius:0}
+.hero{padding:8px 4px 24px}
+.hero .shift-ico{width:auto;height:auto;background:none}
+.hero-top .shift-ico .ico{width:20px;height:20px}
 .hero .hero-label{font-size:15px;color:var(--muted)}
 .hero .status-badge{background:var(--inset)}
-.hero .progress{background:var(--inset);height:8px}
-.next-row{padding:14px 18px}
-.next-row .shift-ico{background:var(--bg);border-radius:50%;width:42px;height:42px}
-.week-card{padding:18px 14px 16px;gap:12px}
-.week-card .card-head{font-size:16px;padding:0 4px}
+.hero .progress{background:var(--inset);height:6px}
+.next-row{padding:18px 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.next-row .shift-ico{background:none;width:28px;height:28px}
+.week-card{padding:20px 0 0;gap:12px}
+.week-card .card-head{font-size:15px;font-weight:650;color:var(--muted)}
 .day{background:transparent;min-height:58px;border-radius:14px}
 .day.tag-휴{background:var(--bg)}
 .day.today{background:var(--ink);box-shadow:none}
 .day.today .n,.day.today .s{color:var(--page)}
-body:has(#screen-calendar.active){background:var(--group)}
-.month-card{background:var(--card);border-radius:22px;padding:16px 10px 10px}
-.month-card .month-nav{padding:0 6px}
+.month-card{padding:4px 0 8px;border-bottom:1px solid var(--line)}
 .month-buttons button{background:var(--inset)}
-.editor{background:var(--card);border-radius:22px}
+.editor{background:transparent;border-radius:0;padding:4px 4px 0}
 .editor .seg button{background:var(--inset);box-shadow:none}
 .editor .soft{background:var(--inset);box-shadow:none}
 </style></head>

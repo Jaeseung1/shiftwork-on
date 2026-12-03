@@ -1,6 +1,6 @@
 {
-  "versionCode": 15,
-  "versionName": "1.5",
-  "url": "https://jaeseung1.github.io/shiftwork-on/downloads/app-1.5.apk",
-  "notes": "앱을 열 때와 화면 새로 고치기를 누를 때 늘 최신 화면을 받아요."
+  "versionCode": 16,
+  "versionName": "1.6",
+  "url": "https://jaeseung1.github.io/shiftwork-on/downloads/app-1.6.apk",
+  "notes": "근무표 보내기를 누르면 카카오톡·문자로 바로 보낼 수 있어요."
 }

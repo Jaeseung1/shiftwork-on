@@ -283,6 +283,7 @@ html[data-readonly] #alarmSoundPanel{display:none}
 .sheet{width:min(480px,100%);background:var(--card);border-radius:20px 20px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
 .sheet h3{margin:0 0 6px;font-size:21px;font-weight:800;letter-spacing:-.02em}
 .sheet p{margin:0;font-size:16px;color:var(--body);line-height:1.5}
+.picks{display:grid;margin-top:14px}.pick{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0;border-top:1px solid var(--line);cursor:pointer}.pick:first-child{border-top:0}.pick input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--ink)}.pick span{display:flex;flex-direction:column;gap:2px;min-width:0}.pick b{font-size:16px}.pick small{font-size:13px;color:var(--muted);line-height:1.4}
 .sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}
 .demo{font-size:14px;color:var(--muted);margin-top:12px;text-align:center}
 </style></head>
@@ -364,7 +365,7 @@ html[data-readonly] #alarmSoundPanel{display:none}
 <button data-screen="settings"><span class="nav-icon"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg></span><span>설정</span></button>
 </nav>
 <div class="toast" id="toast" role="status"></div>
-<div class="modal-back" id="modal"><section class="sheet" role="dialog" aria-labelledby="sheetTitle"><h3 id="sheetTitle">초대 코드가 복사됐어요</h3><p id="modalText">코드를 보내고, 받은 사람은 앱의 설정 > 초대 코드로 보기에서 넣으면 돼요.</p><div class="sheet-actions"><button class="soft" id="closeModal">닫기</button><button class="primary" id="copyAgain">코드 다시 복사</button></div><div class="demo">디자인 시제품이라 초대·서버 연결은 실제로 동작하지 않아요.</div></section></div>
+<div class="modal-back" id="modal"><section class="sheet" role="dialog" aria-labelledby="sheetTitle"><h3 id="sheetTitle">초대 코드가 복사됐어요</h3><p id="modalText">코드를 보내고, 받은 사람은 앱의 설정 > 초대 코드로 보기에서 넣으면 돼요.</p><div class="picks" id="sharePicks" hidden><label class="pick"><input type="checkbox" id="pickCode" checked><span><b>초대 코드</b><small id="pickCodeSub">앱에서 계속 봐요</small></span></label><label class="pick"><input type="checkbox" id="pickView" checked><span><b>보기 전용 링크</b><small id="pickViewSub">앱 없이 눌러서 봐요 · 1시간 동안</small></span></label><label class="pick"><input type="checkbox" id="pickApp"><span><b>앱 받는 링크</b><small>갤럭시 앱 · 아이폰 웹 앱</small></span></label></div><div class="sheet-actions"><button class="soft" id="closeModal">닫기</button><button class="primary" id="copyAgain">코드 다시 복사</button></div><div class="demo">디자인 시제품이라 초대·서버 연결은 실제로 동작하지 않아요.</div></section></div>
 </div>
 <script src="config.js"></script>
 <script>

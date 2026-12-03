@@ -351,11 +351,95 @@ function bindUI() {
     if (!isOwnerOnline()) return st.client ? needLogin() : demoCopy?.(e)
     if (!st.inviteReady) await createInvite()
     if (!st.inviteReady) return
-    navigator.clipboard?.writeText(app.data.invite).catch(() => {})
-    $('#modalText').textContent = `초대 코드 ${app.data.invite}를 보내고, 받은 사람은 앱의 설정 > 초대 코드로 보기에서 넣으면 돼요.`
-    $('#modal .demo').hidden = true // "시제품이라 동작하지 않아요" 안내는 서버 없는 모드에서만
-    $('#modal').classList.add('open')
+    openShareSheet()
   }
+  // 보기 전용 링크를 켜면 미리 만들어 둔다(아이폰 Safari는 누른 순간에만 복사를 허락해서 복사 때 기다릴 수 없다)
+  $('#pickView').onchange = () => { if ($('#pickView').checked) ensureViewLink() }
+}
+
+// ---- 공유 고르기: 초대 코드 / 보기 전용 링크(1시간) / 앱 받는 링크 ----
+// 웹 앱 주소. 갤럭시 앱(WebView)이나 로컬에서 열었으면 공개 주소를 쓴다.
+function webBase() {
+  if (cfg.webBase) return cfg.webBase
+  if (location.protocol === 'https:' && !window.ShiftBridge && !/^(localhost|127\.|appassets)/.test(location.host)) return new URL('.', location.href).href
+  return 'https://jaeseung1.github.io/shiftwork-on/'
+}
+function kTime(d) { return d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' }) }
+function kDate(d) { return `${d.getMonth() + 1}월 ${d.getDate()}일` }
+
+async function ensureViewLink() {
+  // 다른 계정으로 바뀌었으면 예전 링크는 버린다
+  if (st.viewLink && st.viewLink.sid !== st.schedule?.id) st.viewLink = null
+  // 남은 시간이 50분 넘게 있으면 그대로 쓴다
+  if (st.viewLink && new Date(st.viewLink.expires_at) - Date.now() > 50 * 60e3) return renderPicks()
+  if (st.viewLinkBusy) return st.viewLinkBusy
+  $('#pickViewSub').textContent = '링크 만드는 중…'
+  st.viewLinkBusy = st.client.rpc('create_view_link').then(({ data, error }) => {
+    st.viewLinkBusy = null
+    if (error || !data?.token) {
+      st.viewLink = null
+      $('#pickViewSub').textContent = '링크를 만들지 못했어요. 다시 켜 보세요'
+      $('#pickView').checked = false
+      console.warn('[교대온] 보기 링크', error)
+      return
+    }
+    st.viewLink = { ...data, sid: st.schedule?.id }
+    renderPicks()
+  })
+  return st.viewLinkBusy
+}
+
+function renderPicks() {
+  if (st.inviteExpires) $('#pickCodeSub').textContent = `${app.data.invite} · 앱에서 계속 봐요 · ${kDate(st.inviteExpires)}까지 넣을 수 있어요`
+  else $('#pickCodeSub').textContent = `${app.data.invite} · 앱에서 계속 봐요`
+  if (st.viewLink) $('#pickViewSub').textContent = `앱 없이 눌러서 봐요 · ${kTime(new Date(st.viewLink.expires_at))}까지`
+}
+
+function shareText() {
+  const base = webBase(), parts = ['교대온 근무표를 보내요.']
+  if ($('#pickView').checked && st.viewLink) {
+    parts.push(`▶ 앱 없이 바로 보기 (${kTime(new Date(st.viewLink.expires_at))}까지, 1시간)\n${base}view.html?t=${st.viewLink.token}`)
+  }
+  if ($('#pickCode').checked) {
+    parts.push(`▶ 앱에서 계속 보기: 초대 코드 ${app.data.invite}\n앱의 설정 > 초대 코드로 보기에서 넣어 주세요${st.inviteExpires ? ` (${kDate(st.inviteExpires)}까지)` : ''}`)
+  }
+  if ($('#pickApp').checked) {
+    parts.push(`▶ 앱 받기\n갤럭시: ${base}downloads/\n아이폰: ${base} 를 Safari로 열고 공유 → 홈 화면에 추가`)
+  }
+  return parts.length > 1 ? parts.join('\n\n') : ''
+}
+
+function openShareSheet() {
+  $('#sheetTitle').textContent = '무엇을 보낼까요?'
+  $('#modalText').textContent = '고른 것을 한 번에 복사해요. 카카오톡이나 문자에 붙여 넣으면 돼요.'
+  $('#sharePicks').hidden = false
+  $('#copyAgain').textContent = '복사'
+  $('#modal .demo').hidden = true // "시제품이라 동작하지 않아요" 안내는 서버 없는 모드에서만
+  renderPicks()
+  if ($('#pickView').checked) ensureViewLink()
+  $('#copyAgain').onclick = () => {
+    if ($('#pickView').checked && !st.viewLink) return app.toast('링크를 만드는 중이에요. 잠시 뒤 다시 눌러 주세요')
+    const text = shareText()
+    if (!text) return app.toast('보낼 것을 하나 이상 골라 주세요')
+    const done = () => { $('#modal').classList.remove('open'); app.toast('복사했어요. 원하는 곳에 붙여 넣어 주세요') }
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done))
+    else fallbackCopy(text, done)
+  }
+  $('#modal').classList.add('open')
+}
+
+// 복사 권한이 없을 때(오래된 WebView 등) 숨은 칸을 골라 복사한다
+function fallbackCopy(text, done) {
+  const t = document.createElement('textarea')
+  t.value = text
+  t.setAttribute('readonly', '')
+  t.style.cssText = 'position:fixed;opacity:0;top:0;left:0'
+  document.body.append(t)
+  t.select()
+  let ok = false
+  try { ok = document.execCommand('copy') } catch (e) {}
+  t.remove()
+  ok ? done() : app.toast('복사하지 못했어요. 길게 눌러 직접 복사해 주세요')
 }
 
 // ---- 근무 알람(갤럭시 앱 1.1~) ----
@@ -523,6 +607,7 @@ async function createInvite() {
   const { data, error } = await st.client.rpc('create_invite')
   if (error) return fail(error, '초대 코드를 만들지 못했어요')
   app.data.invite = data
+  st.inviteExpires = new Date(Date.now() + 7 * 864e5)
   app.cache()
   st.inviteReady = true
   $('#inviteCode').textContent = data
@@ -671,6 +756,7 @@ async function renderFamily() {
     if (live) {
       const d = new Date(live.expires_at)
       app.data.invite = live.code
+      st.inviteExpires = d
       st.inviteReady = true
       $('#inviteCode').textContent = live.code
       $('#inviteInfo').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일까지 쓸 수 있어요. 받은 사람은 설정 > 초대 코드로 보기에서 넣으면 돼요`

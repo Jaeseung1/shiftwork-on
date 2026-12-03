@@ -62,7 +62,7 @@ async function login(p, email) {
   check('A 로그인 상태 문구', (await txt(A, '#acctState')).includes('내 근무표가 서버'), await txt(A, '#acctState'))
   check('A 근무표 서버 생성', sql("select count(*) from schedules") === '1', sql("select anchor_date||' '||anchor_shift from schedules"))
   // 2. A가 15일을 야근으로
-  await A.click('.nav button[data-screen="calendar"]'); await A.click('.calday[data-date="2026-11-15"]'); await A.click('#seg button[data-v="야"]'); await A.click('#applyShift'); await wait(900)
+  await A.click('.nav button[data-screen="calendar"]'); await A.click('.calday[data-date="2026-11-15"]'); await A.click('#seg button[data-v="야"]'); await wait(900)
   check('A 15일 야근 서버 저장', sql("select shift from overrides where day='2026-11-15'") === '야', sql("select day||shift from overrides"))
   // 3. 초대 코드
   await open(A, 'family')
@@ -207,7 +207,7 @@ async function login(p, email) {
   check('로컬 모드 로그인 칸 숨김', await L.evaluate(() => getComputedStyle(document.querySelector('#acctLogin')).display === 'none'))
   check('로컬 모드 계정 문구', (await txt(L, '#acctState')).includes('이 기기에만'), await txt(L, '#acctState'))
   await L.click('.nav button[data-screen="settings"]'); await L.click('#themeSeg button[data-t="dark"]')
-  check('화면 어둡게 고르기', await L.evaluate(() => document.documentElement.dataset.theme === 'dark' && getComputedStyle(document.body).backgroundColor === 'rgb(15, 17, 21)'), await L.evaluate(() => getComputedStyle(document.body).backgroundColor))
+  check('화면 어둡게 고르기', await L.evaluate(() => document.documentElement.dataset.theme === 'dark' && getComputedStyle(document.body).backgroundColor === 'rgb(17, 18, 20)'), await L.evaluate(() => getComputedStyle(document.body).backgroundColor))
   await L.reload(); await wait(300)
   check('다시 열어도 어둡게', await L.evaluate(() => document.documentElement.dataset.theme === 'dark'))
   await L.click('.nav button[data-screen="settings"]'); await L.click('#themeSeg button[data-t="auto"]')
@@ -218,7 +218,7 @@ async function login(p, email) {
   check('웹(로컬) 설정: 계정 줄 이 기기에만·알람 묶음 없음·아이폰 묶음 있음', (await txt(L, '#mv-acct')) === '이 기기에만' && await L.evaluate(() => document.querySelector('#grpAlarm').hidden && !document.querySelector('#grpIos').hidden))
   await open(L, 'join'); await L.fill('#joinCode', 'ABC234'); await L.click('#joinBtn'); await wait(200)
   check('로컬 모드 참여 안내', (await txt(L, '#toast')).includes('서버'), await txt(L, '#toast'))
-  await L.click('.nav button[data-screen="calendar"]'); await L.click('.calday[data-date="2026-11-20"]'); await L.click('#seg button[data-v="휴"]'); await L.click('#applyShift'); await wait(200)
+  await L.click('.nav button[data-screen="calendar"]'); await L.click('.calday[data-date="2026-11-20"]'); await L.click('#seg button[data-v="휴"]'); await wait(200)
   check('로컬 모드 저장은 기기에', (await L.evaluate(() => JSON.parse(localStorage.getItem('shift-on-mobile-ui-v1')).overrides['2026-11-20'])) === '휴')
   // 근무표 주인 + 갤럭시 앱(브리지): 알람 설정
   const O = await ctx(b, true)
@@ -227,7 +227,9 @@ async function login(p, email) {
   check('앱 설정: 알람 묶음 있음·아이폰 묶음 없음', await O.evaluate(() => !document.querySelector('#grpAlarm').hidden && !document.querySelector('#rowSound').hidden && document.querySelector('#grpIos').hidden))
   await shot(O, 'settings-owner-app')
   await O.click('.nav button[data-screen="home"]'); await wait(150); await shot(O, 'home')
-  await O.click('.nav button[data-screen="calendar"]'); await O.click('.calday[data-date="2026-11-16"]'); await wait(150); await shot(O, 'calendar')
+  await O.click('.nav button[data-screen="calendar"]'); await O.click('.calday[data-date="2026-11-16"]'); await wait(400); await shot(O, 'calendar')
+  await O.keyboard.press('Escape'); await wait(350)
+  check('근무 바꾸기 창은 Esc로 닫힘', await O.evaluate(() => !document.querySelector('#editor').classList.contains('open')))
   await open(O, 'alarm')
   check('주인은 알람 설정이 보임', await O.evaluate(() => !document.querySelector('#alarmPanel').hidden && getComputedStyle(document.querySelector('#alarmPanel')).display !== 'none'))
   check('처음엔 알람 없음', (await txt(O, '#alarmNext')) === '켜 둔 알람이 없어요', await txt(O, '#alarmNext'))

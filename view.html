@@ -8,62 +8,61 @@
 <meta property="og:type" content="website">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14161b" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&display=swap"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-/* 앱(index.html 4.0 "오늘 하늘")과 같은 색 토큰 */
-:root{--page:#fff;--card:#fff;--inset:#f1f1ef;--ink:#17181a;--body:#3f434a;--muted:#6a6f78;--line:#e9e9e6;--link:#2563eb;
---b1:#f9dcb2;--f1:#5a3200;--s1:#9c5800;--s2:#4a42c2;--s3:#1b6a96;--s4:#4f7560;
---k1:#fbe5c4;--kf1:#4a2a00;--k2:#262a52;--kf2:#f1f0ff;--k3:#d6e8f3;--kf3:#0d3b56;--k4:#ddeee2;--kf4:#1a4a2e;
---font:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR',sans-serif}
-@media(prefers-color-scheme:dark){:root{--page:#111214;--card:#1c1d21;--inset:#25272c;--ink:#f3f3f1;--body:#c6c8cc;--muted:#8d9098;--line:#2a2c31;--link:#6ea2ff;
---b1:#4a3a22;--f1:#f7d6a2;--s1:#f2c27c;--s2:#b9b3ff;--s3:#93cdee;--s4:#9fc5ad;
---k1:#3a2d1b;--kf1:#f8dbad;--k2:#1d2045;--kf2:#e4e2ff;--k3:#1a2c39;--kf3:#bfe1f5;--k4:#1b2c21;--kf4:#c4e8cf}}
+/* 앱(index.html 5.0 "스터디 플래너")과 같은 토큰: 흰 종이, 남색 잉크, 형광펜 네 색. 제목 주아, 나머지 개구 손글씨 */
+:root{--page:#fff;--card:#fff;--inset:#f0f2f5;--ink:#1d2433;--body:#3b4252;--muted:#646b7a;--line:#e4e7ec;--danger:#c2402a;
+--h1:rgba(255,166,31,.42);--h2:rgba(126,98,255,.34);--h3:rgba(36,166,230,.32);
+--s1:#8a4b00;--s2:#4d3fc4;--s3:#0b6a96;--s4:#2c733c;--f1:#6b3a00;
+--title:'Jua','Gaegu','Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+--font:'Gaegu','Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR',sans-serif}
+@media(prefers-color-scheme:dark){:root{--page:#14161b;--card:#1c1f26;--inset:#252932;--ink:#eceef3;--body:#c5c9d2;--muted:#9aa0ac;--line:#2b2f38;--danger:#ff7a63;
+--h1:rgba(255,166,31,.34);--h2:rgba(140,118,255,.42);--h3:rgba(60,176,238,.36);--s1:#ffc46b;--s2:#bcb1ff;--s3:#8fd3f5;--s4:#93d3a2;--f1:#ffd79a}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font);letter-spacing:-.01em;word-break:keep-all;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font);font-size:18px;letter-spacing:-.03em;word-break:keep-all;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+::selection{background:var(--h1)}
 [hidden]{display:none!important}
-main{max-width:480px;margin:0 auto;padding:0 16px 40px}
-[data-shift="일"]{--tx:var(--s1);--sky:var(--k1);--skyf:var(--kf1)}[data-shift="야"]{--tx:var(--s2);--sky:var(--k2);--skyf:var(--kf2)}[data-shift="조"]{--tx:var(--s3);--sky:var(--k3);--skyf:var(--kf3)}[data-shift="휴"]{--tx:var(--s4);--sky:var(--k4);--skyf:var(--kf4)}
-/* 위: 오늘 근무 시간대의 하늘색 띠(로고줄부터 오늘까지) */
-body:has(#today[data-shift="일"]){--sky:var(--k1);--skyf:var(--kf1)}body:has(#today[data-shift="야"]){--sky:var(--k2);--skyf:var(--kf2)}body:has(#today[data-shift="조"]){--sky:var(--k3);--skyf:var(--kf3)}body:has(#today[data-shift="휴"]){--sky:var(--k4);--skyf:var(--kf4)}
-.top,.sub{margin-left:-16px;margin-right:-16px;padding-left:24px;padding-right:24px}
-body:has(#view:not([hidden])) .top,body:has(#view:not([hidden])) .sub{background:var(--sky);color:var(--skyf)}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:4px}
-.logo{font-size:20px;font-weight:750;letter-spacing:-.035em}
-.badge{font-size:13px;font-weight:650;border-radius:999px;padding:5px 10px;white-space:nowrap;background:color-mix(in srgb,currentColor 14%,transparent)}
-.sub{margin-top:0;margin-bottom:0;padding-bottom:6px;font-size:14px;line-height:1.5;opacity:1}
-body:has(#view[hidden]) .sub{color:var(--muted);padding-top:8px}
+main{max-width:480px;margin:0 auto;padding:0 18px 40px}
+[data-shift="일"]{--tx:var(--s1);--hl:var(--h1)}[data-shift="야"]{--tx:var(--s2);--hl:var(--h2)}[data-shift="조"]{--tx:var(--s3);--hl:var(--h3)}[data-shift="휴"]{--tx:var(--s4);--hl:transparent}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:calc(18px + env(safe-area-inset-top)) 4px 2px}
+.logo{font-family:var(--title);font-size:24px}
+.badge{font-size:17px;font-weight:700;border-radius:999px;padding:1px 10px 2px;white-space:nowrap;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--body)}
+.sub{margin:0;padding:0 4px;font-size:18px;font-weight:700;color:var(--muted);line-height:1.4}
 .days{display:block}
-#today{margin:0 -16px;padding:8px 24px 26px;border-radius:0 0 28px 28px;background:var(--sky);color:var(--skyf);display:flex;flex-direction:column;gap:6px}
-#today small{font-size:15px;font-weight:600;opacity:.8}
-#today b{font-size:56px;font-weight:750;letter-spacing:-.045em;line-height:1.05;margin-top:4px}
-#today span{font-size:18px;font-weight:600;opacity:.9}
-#tomorrow{display:flex;align-items:baseline;gap:8px;padding:20px 8px 18px;border-bottom:1px solid var(--line)}
-#tomorrow small{font-size:15px;color:var(--muted)}
-#tomorrow b{font-size:19px;font-weight:700;color:var(--tx)}
-#tomorrow span{margin-left:auto;font-size:15px;color:var(--body)}
+#today{padding:18px 4px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border-bottom:2px solid var(--ink)}
+#today small{font-size:20px;font-weight:700;color:var(--muted)}
+#today b{font-family:var(--title);font-weight:400;font-size:66px;line-height:1.08;margin-top:4px;position:relative;z-index:0;color:var(--tx)}
+#today b::after{content:"";position:absolute;z-index:-1;left:-6px;right:-8px;bottom:8px;height:20px;background:var(--hl);opacity:.7;border-radius:4px 14px 5px 16px;transform:rotate(-1.2deg)}
+#today span{font-size:23px;font-weight:700}
+#tomorrow{display:flex;align-items:baseline;gap:10px;padding:16px 4px 14px;border-bottom:1px solid var(--line)}
+#tomorrow small{font-size:19px;font-weight:700;color:var(--muted)}
+#tomorrow b{font-family:var(--title);font-weight:400;font-size:24px;color:var(--tx)}
+#tomorrow span{margin-left:auto;font-size:18px;font-weight:700;color:var(--body)}
 .card{padding:0;margin:22px 0 12px}
-h2{font-size:15px;margin:0 8px 10px;font-weight:600;color:var(--muted)}
+h2{font-family:var(--title);font-weight:400;font-size:21px;margin:0 4px 8px}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
-.grid .wd{font-size:13px;color:var(--muted);font-weight:500;padding-bottom:4px}
-.cell{border-radius:14px;padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;color:var(--ink)}
-.cell i{font-style:normal;font-size:17px;font-weight:650}
-.cell b{font-size:14px;font-weight:650;color:var(--tx)}
-.cell[data-shift="일"]{background:var(--b1);color:var(--f1)}.cell[data-shift="일"] b{color:var(--f1)}
-.cell[data-shift="휴"] b{font-weight:500}
-.cell.past{opacity:.38}
-.cell.today{box-shadow:inset 0 0 0 2px var(--ink)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 8px 0;font-size:13px;color:var(--muted);line-height:1.4}
-.note{font-size:13px;color:var(--muted);line-height:1.6;margin:4px 8px 0}
-.msg{margin-top:20px;padding:4px 8px}
-.msg h1{font-size:24px;margin:0 0 8px;letter-spacing:-.03em;font-weight:750}
-.msg p{margin:0 0 8px;color:var(--body);font-size:15px;line-height:1.6}
-.btn{display:flex;align-items:center;justify-content:center;height:52px;border-radius:14px;background:var(--ink);color:var(--page);font-weight:700;font-size:16px;text-decoration:none;margin-top:8px}
+.grid .wd{font-size:16px;color:var(--muted);font-weight:700;padding-bottom:2px}
+.grid .wd:nth-child(7){color:var(--danger)}
+.cell{border-radius:12px;padding:6px 0 8px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;color:var(--ink)}
+.cell:nth-child(7n) i{color:var(--danger)}
+.cell i{font-style:normal;font-size:23px;font-weight:700;line-height:1.1}
+.cell b{font-size:19px;font-weight:700;color:var(--tx);padding:0 7px;border-radius:3px 8px 3px 8px;line-height:1.2}
+.cell[data-shift="일"] b{background:var(--hl);color:var(--f1)}
+.cell.past{opacity:.4}
+.cell.today{box-shadow:inset 0 0 0 2.5px var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 4px 0;font-size:17px;color:var(--muted);line-height:1.35}
+.note{font-size:17px;color:var(--muted);line-height:1.45;margin:4px 4px 0}
+.msg{margin-top:20px;padding:4px}
+.msg h1{font-family:var(--title);font-weight:400;font-size:30px;margin:0 0 8px}
+.msg p{margin:0 0 8px;color:var(--body);font-size:19px;line-height:1.45}
+.btn{display:flex;align-items:center;justify-content:center;height:54px;border-radius:12px;background:var(--ink);color:var(--page);font-weight:700;font-size:20px;text-decoration:none;margin-top:8px}
 .btn.soft{background:var(--inset);color:var(--ink)}
+.btn:focus-visible{outline:3px solid color-mix(in srgb,var(--s2) 55%,transparent);outline-offset:2px}
 .get{margin-top:12px}
-.get .card{margin-top:0;padding:0 8px}
-.get h2{margin:0 8px 8px}
+.get .card{margin-top:0;padding:0 4px}
+.get h2{margin:0 4px 8px}
 </style></head>
 <body><main>
 <div class="top"><div class="logo">교대온</div><span class="badge" id="badge" hidden></span></div>

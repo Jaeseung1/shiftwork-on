@@ -217,7 +217,7 @@ async function login(p, email) {
   check('로컬 모드 로그인 칸 숨김', await L.evaluate(() => getComputedStyle(document.querySelector('#acctLogin')).display === 'none'))
   check('로컬 모드 계정 문구', (await txt(L, '#acctState')).includes('이 기기에만'), await txt(L, '#acctState'))
   await L.click('.nav button[data-screen="settings"]'); await L.click('#themeSeg button[data-t="dark"]')
-  check('화면 어둡게 고르기', await L.evaluate(() => document.documentElement.dataset.theme === 'dark' && getComputedStyle(document.body).backgroundColor === 'rgb(17, 18, 20)'), await L.evaluate(() => getComputedStyle(document.body).backgroundColor))
+  check('화면 어둡게 고르기', await L.evaluate(() => document.documentElement.dataset.theme === 'dark' && getComputedStyle(document.body).backgroundColor === 'rgb(20, 22, 27)'), await L.evaluate(() => getComputedStyle(document.body).backgroundColor))
   await L.reload(); await wait(300)
   check('다시 열어도 어둡게', await L.evaluate(() => document.documentElement.dataset.theme === 'dark'))
   await L.click('.nav button[data-screen="settings"]'); await L.click('#themeSeg button[data-t="auto"]')

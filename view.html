@@ -70,9 +70,9 @@ h2{font-family:var(--title);font-weight:400;font-size:21px;margin:0 4px 8px}
 
 <div id="view" hidden>
   <div class="days"><div class="day" id="today"></div><div class="day" id="tomorrow"></div></div>
-  <div class="card"><h2>4주 근무</h2><div class="grid" id="grid"></div>
+  <div class="card"><h2>이번 주와 다음 주</h2><div class="grid" id="grid"></div>
     <div class="legend"><span>일근 08:30–17:30</span><span>야근 17:30–다음 날 08:30</span><span>조근 야근 끝나는 날</span></div></div>
-  <p class="note">시각은 한국 시간이에요. 볼 수만 있어요. 주인이 근무를 바꾸면 새로 고칠 때 반영돼요.</p>
+  <p class="note">시각은 한국 시간이에요. 볼 수만 있어요. 이번 주와 다음 주만 볼 수 있어요. 주인이 근무를 바꾸면 새로 고칠 때 반영돼요.</p>
 </div>
 
 <div class="card msg" id="msg" hidden><h1 id="msgTitle"></h1><p id="msgText"></p></div>
@@ -87,18 +87,17 @@ h2{font-family:var(--title);font-weight:400;font-size:21px;margin:0 4px 8px}
 (() => {
   const cfg = window.SHIFTWORK_CONFIG || {}
   const $ = (s) => document.getElementById(s)
-  const cycle = ['일', '야', '조', '휴'], names = { 일: '일근', 야: '야근', 조: '조근', 휴: '휴무' }
+  const names = { 일: '일근', 야: '야근', 조: '조근', 휴: '휴무' }
   const range = { 일: '08:30 – 17:30', 야: '17:30 – 다음 날 08:30', 조: '전날 17:30 – 08:30', 휴: '쉬는 날' }
   const WD = ['일', '월', '화', '수', '목', '금', '토']
   const token = new URLSearchParams(location.search).get('t') || ''
   let data = null, expiry = null
 
-  // 날짜는 한국 날짜(YYYY-MM-DD) 문자열로 다룬다
-  const kstToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)
+  // 날짜는 한국 날짜(YYYY-MM-DD) 문자열로 다룬다(오늘·이번 주 월요일은 서버가 준다)
   const addDays = (k, n) => { const [y, m, d] = k.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10) }
-  const diff = (a, b) => (Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 864e5
   const dow = (k) => new Date(k + 'T00:00:00Z').getUTCDay()
-  const shiftOn = (k) => data.ov[k] || cycle[(((cycle.indexOf(data.anchor_shift) + diff(k, data.anchor_date)) % 4) + 4) % 4]
+  // 서버가 이번 주·다음 주 14일치만 준다(그 밖은 받을 수 없다)
+  const shiftOn = (k) => data.days[k]
   const hm = (d) => d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Seoul' })
 
   function show(title, text, withGet = true) {
@@ -113,6 +112,8 @@ h2{font-family:var(--title);font-weight:400;font-size:21px;margin:0 4px 8px}
 
   function dayCard(el, label, k) {
     const s = shiftOn(k), [, m, d] = k.split('-').map(Number)
+    el.hidden = !s
+    if (!s) return
     el.dataset.shift = s
     el.innerHTML = ''
     const add = (tag, t) => { const x = document.createElement(tag); x.textContent = t; el.append(x) }
@@ -122,14 +123,14 @@ h2{font-family:var(--title);font-weight:400;font-size:21px;margin:0 4px 8px}
   }
 
   function render() {
-    const today = kstToday()
+    const today = data.today
     dayCard($('today'), '오늘', today)
     dayCard($('tomorrow'), '내일', addDays(today, 1))
     const grid = $('grid')
     grid.innerHTML = ''
     for (const w of ['월', '화', '수', '목', '금', '토', '일']) { const x = document.createElement('div'); x.className = 'wd'; x.textContent = w; grid.append(x) }
-    const start = addDays(today, -((dow(today) + 6) % 7)) // 이번 주 월요일
-    for (let i = 0; i < 28; i++) {
+    const start = data.week_start // 이번 주 월요일
+    for (let i = 0; i < 14; i++) {
       const k = addDays(start, i), s = shiftOn(k), c = document.createElement('div')
       c.className = 'cell' + (k < today ? ' past' : '') + (k === today ? ' today' : '')
       c.dataset.shift = s
@@ -163,9 +164,9 @@ h2{font-family:var(--title);font-weight:400;font-size:21px;margin:0 4px 8px}
       return show('근무표를 불러오지 못했어요', '인터넷 연결을 확인하고 다시 열어 주세요.', false)
     }
     if (!j) return show('링크 시간이 지났어요', '보기 전용 링크는 1시간 동안만 열려요. 근무표 주인에게 새 링크를 받아 주세요.')
-    const ov = {}
-    for (const o of j.overrides || []) ov[o.day] = o.shift
-    data = { anchor_date: j.anchor_date, anchor_shift: j.anchor_shift, ov }
+    const days = {}
+    for (const o of j.days || []) days[o.day] = o.shift
+    data = { today: j.today, week_start: j.week_start, days }
     expiry = new Date(j.expires_at)
     render()
   }

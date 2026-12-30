@@ -13,7 +13,7 @@
 - `create_invite()`: 초대 코드 만들기(근무표 주인만).
 - `join_with_code(code)`: 코드로 공유받는 사람 참여.
 - `create_view_link()`: 보기 전용 링크 만들기(주인만). `{token, expires_at}`. 하루 넘게 지난 링크는 이때 지운다.
-- `view_schedule(token)`: `view.html`이 로그인 없이 부른다. `widget_schedule` 모양 + `expires_at`. 틀리거나 1시간 지난 토큰이면 `null`.
+- `view_schedule(token)`: `view.html`이 로그인 없이 부른다. **이번 주와 다음 주(한국 날짜, 이번 주 월요일부터 14일) 근무 결과만** `{today, week_start, expires_at, days:[{day, shift}]}`로 준다. 기준일·순환·다른 주의 바꾼 근무는 내보내지 않아 받은 사람이 그 밖의 날을 계산할 수 없다(2026-12-30, `20261230000000_view_week_only.sql`). 틀리거나 1시간 지난 토큰이면 `null`.
 - `widget_schedule(token)`: 갤럭시 위젯용. 로그인 없이 토큰으로 근무표를 읽기만 함(오늘 기준 7일 전~60일 뒤의 바꾼 근무).
 - `share_summary(token, tz)`: 아이폰 단축어 등 다른 기기용. 오늘·내일 근무를 글 두 줄로(날짜·순환은 한국 기준, 시각은 `tz` 시간대).
 - `share_summary_json(token, tz)`: 같은 내용을 `{"text", "today", "tomorrow"}` JSON으로. 단축어에서 오늘·내일을 따로 꺼낼 때. 틀린 토큰이면 `null`.

@@ -1,8 +1,9 @@
--- 보기 전용 링크는 이번 주(한국 날짜 월~일) 근무만 준다. 사용자 요청(2026-12-30): "이번 주 것만 보이고 다른 건 더 못 보게".
+-- 보기 전용 링크는 이번 주와 다음 주(한국 날짜, 이번 주 월요일부터 14일) 근무만 준다.
+-- 사용자 요청(2026-12-30): "이번 주 것만 보이고 다른 건 더 못 보게" → "다음 주 것까지는 보이게".
 -- 전에는 기준일(anchor)과 바꾼 근무(오늘 -7일 ~ +60일)를 줘서, 받은 사람이 나머지 날짜도 계산할 수 있었다.
--- 이제 서버가 7일치 근무 결과만 계산해서 돌려준다. 기준일·순환·다른 주의 바꾼 근무는 내보내지 않는다.
+-- 이제 서버가 14일치 근무 결과만 계산해서 돌려준다. 기준일·순환·그 밖의 날 바꾼 근무는 내보내지 않는다.
 -- 함수 이름·인자·권한은 그대로(view.html이 부르는 곳 그대로).
--- 돌려주는 모양: {"today", "week_start", "expires_at", "days": [{"day", "shift"} × 7]}. 틀리거나 지난 토큰이면 null.
+-- 돌려주는 모양: {"today", "week_start", "expires_at", "days": [{"day", "shift"} × 14]}. 틀리거나 지난 토큰이면 null.
 
 create or replace function public.view_schedule(p_token uuid) returns json
 language sql stable security definer set search_path = '' as $$
@@ -16,7 +17,7 @@ language sql stable security definer set search_path = '' as $$
   ), d as (
     select wk.sid, (wk.week_start + g) as day,
            (array['일','야','조','휴'])[(((array_position(array['일','야','조','휴'], wk.anchor_shift) - 1) + ((wk.week_start + g) - wk.anchor_date)) % 4 + 4) % 4 + 1] as cycle_shift
-      from wk, generate_series(0, 6) g
+      from wk, generate_series(0, 13) g
   )
   select json_build_object(
     'today', wk.today,

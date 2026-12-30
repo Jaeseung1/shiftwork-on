@@ -107,9 +107,9 @@ async function login(p, email) {
   const V = await ctx(b, false)
   // 서버(now())와 같은 날짜로 맞춘다: view_schedule은 오늘 기준 7일 전~60일 뒤의 바꾼 근무만 준다
   await V.clock.setSystemTime(new Date())
-  // 이번 주(월~일) 안의 하루: 일요일이 아니면 이번 주 일요일, 일요일이면 월요일. 다른 주의 바꾼 근무(+10일)는 보이면 안 된다
+  // 이번 주(월~일) 안의 하루: 일요일이 아니면 이번 주 일요일, 일요일이면 월요일. 2주 밖의 바꾼 근무(+15일)는 보이면 안 된다
   const vday = sql("select (case when extract(isodow from d) = 7 then d - 6 else d - (extract(isodow from d)::int - 1) + 6 end)::text from (select (now() at time zone 'Asia/Seoul')::date d) x")
-  const farDay = sql("select ((now() at time zone 'Asia/Seoul')::date + 10)::text")
+  const farDay = sql("select ((now() at time zone 'Asia/Seoul')::date + 15)::text")
   sql(`insert into overrides (schedule_id, day, shift) select id, '${farDay}', '휴' from schedules on conflict (schedule_id, day) do update set shift = '휴'`)
   sql(`insert into overrides (schedule_id, day, shift) select id, '${vday}', '조' from schedules on conflict (schedule_id, day) do update set shift = '조'`)
   const vlabel = `${Number(vday.slice(5, 7))}월 ${Number(vday.slice(8))}일 조근`
@@ -124,8 +124,8 @@ async function login(p, email) {
   const expect = nm[cyc[((Date.parse(vtoday) - Date.parse('2026-11-12')) / 864e5 % 4 + 4) % 4]]
   check('링크로 오늘 근무 보임(순환 계산)', (await txt(V, '#today')).includes(expect) && (await txt(V, '#today')).includes(`${Number(vtoday.slice(5, 7))}/${Number(vtoday.slice(8))}`), (await txt(V, '#today')) + ' 기대 ' + expect)
   check('링크에 주인이 바꾼 근무 반영', await V.evaluate((l) => document.querySelector(`.cell[aria-label="${l}"]`) !== null, vlabel), vlabel)
-  check('링크는 이번 주 7칸만', (await V.evaluate(() => document.querySelectorAll('#grid .cell').length)) === 7, await V.evaluate(() => document.querySelectorAll('#grid .cell').length))
-  check('다른 주 근무는 서버가 안 줌', !(await V.evaluate(() => document.body.innerHTML)).includes(`${Number(farDay.slice(5, 7))}월 ${Number(farDay.slice(8))}일`), farDay)
+  check('링크는 2주 14칸만', (await V.evaluate(() => document.querySelectorAll('#grid .cell').length)) === 14, await V.evaluate(() => document.querySelectorAll('#grid .cell').length))
+  check('2주 밖 근무는 서버가 안 줌', !(await V.evaluate(() => document.body.innerHTML)).includes(`${Number(farDay.slice(5, 7))}월 ${Number(farDay.slice(8))}일`), farDay)
   check('링크에 만료 시각 표시', (await txt(V, '#badge')).includes('까지'), await txt(V, '#badge'))
   sql(`delete from overrides where day in ('${vday}', '${farDay}')`) // 뒤 시험(위젯 전달)에 섞이지 않게 되돌린다
   await shot(V, 'view-link')

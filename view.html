@@ -71,9 +71,9 @@ h2{font-size:15px;margin:0 8px 10px;font-weight:600;color:var(--muted)}
 
 <div id="view" hidden>
   <div class="days"><div class="day" id="today"></div><div class="day" id="tomorrow"></div></div>
-  <div class="card"><h2>이번 주 근무</h2><div class="grid" id="grid"></div>
+  <div class="card"><h2>이번 주와 다음 주</h2><div class="grid" id="grid"></div>
     <div class="legend"><span>일근 08:30–17:30</span><span>야근 17:30–다음 날 08:30</span><span>조근 야근 끝나는 날</span></div></div>
-  <p class="note">시각은 한국 시간이에요. 볼 수만 있어요. 이번 주(월~일)만 볼 수 있어요. 주인이 근무를 바꾸면 새로 고칠 때 반영돼요.</p>
+  <p class="note">시각은 한국 시간이에요. 볼 수만 있어요. 이번 주와 다음 주만 볼 수 있어요. 주인이 근무를 바꾸면 새로 고칠 때 반영돼요.</p>
 </div>
 
 <div class="card msg" id="msg" hidden><h1 id="msgTitle"></h1><p id="msgText"></p></div>
@@ -97,7 +97,7 @@ h2{font-size:15px;margin:0 8px 10px;font-weight:600;color:var(--muted)}
   // 날짜는 한국 날짜(YYYY-MM-DD) 문자열로 다룬다(오늘·이번 주 월요일은 서버가 준다)
   const addDays = (k, n) => { const [y, m, d] = k.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10) }
   const dow = (k) => new Date(k + 'T00:00:00Z').getUTCDay()
-  // 서버가 이번 주 7일치만 준다(다른 주는 받을 수 없다)
+  // 서버가 이번 주·다음 주 14일치만 준다(그 밖은 받을 수 없다)
   const shiftOn = (k) => data.days[k]
   const hm = (d) => d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Seoul' })
 
@@ -131,7 +131,7 @@ h2{font-size:15px;margin:0 8px 10px;font-weight:600;color:var(--muted)}
     grid.innerHTML = ''
     for (const w of ['월', '화', '수', '목', '금', '토', '일']) { const x = document.createElement('div'); x.className = 'wd'; x.textContent = w; grid.append(x) }
     const start = data.week_start // 이번 주 월요일
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 14; i++) {
       const k = addDays(start, i), s = shiftOn(k), c = document.createElement('div')
       c.className = 'cell' + (k < today ? ' past' : '') + (k === today ? ' today' : '')
       c.dataset.shift = s

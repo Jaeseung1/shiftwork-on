@@ -52,7 +52,6 @@ h2{font-family:var(--title);font-weight:400;font-size:21px;margin:0 4px 8px}
 .cell[data-shift="일"] b{background:var(--hl);color:var(--f1)}
 .cell.past{opacity:.4}
 .cell.today{box-shadow:inset 0 0 0 2.5px var(--ink)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 4px 0;font-size:17px;color:var(--muted);line-height:1.35}
 .note{font-size:17px;color:var(--muted);line-height:1.45;margin:4px 4px 0}
 .msg{margin-top:20px;padding:4px}
 .msg h1{font-family:var(--title);font-weight:400;font-size:30px;margin:0 0 8px}
@@ -66,20 +65,18 @@ h2{font-family:var(--title);font-weight:400;font-size:21px;margin:0 4px 8px}
 </style></head>
 <body><main>
 <div class="top"><div class="logo">교대온</div><span class="badge" id="badge" hidden></span></div>
-<p class="sub" id="sub">근무표를 불러오는 중이에요…</p>
+<p class="sub" id="sub">불러오는 중…</p>
 
 <div id="view" hidden>
   <div class="days"><div class="day" id="today"></div><div class="day" id="tomorrow"></div></div>
-  <div class="card"><h2>이번 주와 다음 주</h2><div class="grid" id="grid"></div>
-    <div class="legend"><span>일근 08:30–17:30</span><span>야근 17:30–다음 날 08:30</span><span>조근 야근 끝나는 날</span></div></div>
-  <p class="note">시각은 한국 시간이에요. 볼 수만 있어요. 이번 주와 다음 주만 볼 수 있어요. 주인이 근무를 바꾸면 새로 고칠 때 반영돼요.</p>
+  <div class="card"><h2>이번 주와 다음 주</h2><div class="grid" id="grid"></div></div>
 </div>
 
 <div class="card msg" id="msg" hidden><h1 id="msgTitle"></h1><p id="msgText"></p></div>
 
 <div class="get" id="get" hidden><h2>앱으로 계속 보려면</h2>
   <div class="card"><a class="btn" href="downloads/">갤럭시 앱 받기</a><a class="btn soft" href="./">아이폰·PC 웹 앱 열기</a>
-  <p class="note" style="margin:10px 0 0">아이폰은 Safari로 열고 공유 → 홈 화면에 추가를 눌러요. 그다음 주인에게 받은 초대 코드를 넣으면 계속 볼 수 있어요.</p></div>
+  <p class="note" style="margin:10px 0 0">아이폰은 Safari에서 공유 → 홈 화면에 추가. 볼 때는 초대 코드가 필요해요.</p></div>
 </div>
 </main>
 <script src="config.js"></script>
@@ -140,14 +137,14 @@ h2{font-family:var(--title);font-weight:400;font-size:21px;margin:0 4px 8px}
       c.append(n, b)
       grid.append(c)
     }
-    $('badge').textContent = `${hm(expiry)}까지 볼 수 있어요`
+    $('badge').textContent = `${hm(expiry)}까지`
     $('badge').hidden = false
-    $('sub').textContent = '공유받은 근무표예요 · 보기 전용'
+    $('sub').hidden = true
     $('view').hidden = false
   }
 
   async function load() {
-    if (!/^[0-9a-f-]{36}$/i.test(token)) return show('링크가 올바르지 않아요', '받은 링크 전체가 복사됐는지 확인해 주세요.')
+    if (!/^[0-9a-f-]{36}$/i.test(token)) return show('링크가 올바르지 않아요', '링크를 끝까지 복사했는지 확인해 주세요.')
     if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) return show('서버에 연결할 수 없어요', '잠시 뒤 다시 열어 주세요.', false)
     let j
     try {
@@ -163,7 +160,7 @@ h2{font-family:var(--title);font-weight:400;font-size:21px;margin:0 4px 8px}
       if (data) return // 새로 고침만 실패하면 보던 화면을 그대로 둔다
       return show('근무표를 불러오지 못했어요', '인터넷 연결을 확인하고 다시 열어 주세요.', false)
     }
-    if (!j) return show('링크 시간이 지났어요', '보기 전용 링크는 1시간 동안만 열려요. 근무표 주인에게 새 링크를 받아 주세요.')
+    if (!j) return show('링크 시간이 지났어요', '새 링크를 받아 주세요.')
     const days = {}
     for (const o of j.days || []) days[o.day] = o.shift
     data = { today: j.today, week_start: j.week_start, days }
@@ -173,7 +170,7 @@ h2{font-family:var(--title);font-weight:400;font-size:21px;margin:0 4px 8px}
 
   // 1시간이 지나면 화면을 닫고, 그 전에는 5분마다 새로 받는다
   setInterval(() => {
-    if (expiry && Date.now() >= expiry.getTime()) { expiry = null; data = null; show('링크 시간이 지났어요', '보기 전용 링크는 1시간 동안만 열려요. 근무표 주인에게 새 링크를 받아 주세요.') }
+    if (expiry && Date.now() >= expiry.getTime()) { expiry = null; data = null; show('링크 시간이 지났어요', '새 링크를 받아 주세요.') }
   }, 15e3)
   setInterval(() => { if (data) load() }, 5 * 60e3)
   document.addEventListener('visibilitychange', () => { if (!document.hidden && data) load() })

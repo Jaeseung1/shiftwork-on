@@ -396,7 +396,7 @@ function renderShareOpts() {
 
 function shareText(kind) {
   const base = webBase(), code = app.data.invite, until = st.inviteExpires ? ` (${kDate(st.inviteExpires)}까지)` : ''
-  if (kind === 'view') return `교대온 근무표예요. 눌러서 바로 볼 수 있어요 (${kTime(new Date(st.viewLink.expires_at))}까지)\n${base}view.html?t=${st.viewLink.token}`
+  if (kind === 'view') return `교대온 근무표 (${kTime(new Date(st.viewLink.expires_at))}까지)\n${base}view.html?t=${st.viewLink.token}`
   if (kind === 'code') return `교대온 초대 코드: ${code}\n앱의 설정 > 초대 코드로 보기에서 넣어 주세요${until}`
   return `교대온으로 제 근무표를 같이 봐요.\n\n1) 앱 받기\n갤럭시: ${base}downloads/\n아이폰: ${base} 를 Safari로 열고 공유 → 홈 화면에 추가\n\n2) 앱의 설정 > 초대 코드로 보기에서 코드 ${code} 넣기${until}`
 }

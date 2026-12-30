@@ -31,7 +31,7 @@ async function init() {
     ;({ createClient } = await import(cfg.supabaseModule || SUPABASE_MODULE))
   } catch (e) {
     console.warn('[교대온] Supabase를 불러오지 못함', e)
-    $('#acctState').textContent = '서버에 연결하지 못했어요. 이 기기에 저장된 근무표를 보여 줘요.'
+    $('#acctState').textContent = '서버에 연결하지 못했어요. 이 기기에 저장된 근무표예요.'
     $('#acctLogin').hidden = true
     return
   }
@@ -258,7 +258,7 @@ function bindUI() {
     const { error } = await st.client.auth.signInWithPassword(c).finally(() => busy(false))
     if (error) {
       if (/not confirmed/i.test(error.message || '')) return fail(error, '메일의 가입 확인 링크를 먼저 한 번 눌러 주세요')
-      return fail(error, '이메일이나 비밀번호가 맞지 않아요. 처음이면 "처음이면 가입하기"를 눌러 주세요')
+      return fail(error, '이메일이나 비밀번호가 맞지 않아요')
     }
     $('#acctPass').value = ''
     app.toast('로그인했어요')
@@ -268,14 +268,14 @@ function bindUI() {
     if (!c) return
     busy(true)
     const { data, error } = await st.client.auth.signUp({ ...c, options: { emailRedirectTo: location.origin + location.pathname } }).finally(() => busy(false))
-    if (error) return fail(error, /not authorized/i.test(error.message || '') ? '이 주소로는 가입 메일을 보낼 수 없어요(Supabase 팀원 주소만 가능)' : error.status === 429 ? '방금 보냈어요. 1분쯤 뒤에 다시 해 주세요' : '가입하지 못했어요')
+    if (error) return fail(error, /not authorized/i.test(error.message || '') ? '이 주소로는 가입 메일을 보낼 수 없어요' : error.status === 429 ? '방금 보냈어요. 1분쯤 뒤에 다시 해 주세요' : '가입하지 못했어요')
     if (data.session) {
       $('#acctPass').value = ''
       return app.toast('가입하고 로그인했어요')
     }
     // 확인 메일이 켜져 있으면 세션 없이 돌아온다. 이미 있는 주소면 identities가 비어 있다
     if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) return app.toast('이미 가입된 주소예요. 로그인을 눌러 주세요')
-    $('#acctState').textContent = `${c.email}로 가입 확인 메일을 보냈어요. 메일의 링크를 한 번 누른 뒤 여기서 로그인해 주세요.`
+    $('#acctState').textContent = `${c.email}로 가입 확인 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인해 주세요.`
     app.toast('가입 확인 메일을 보냈어요')
   }
   $('#acctOut').onclick = async () => {
@@ -294,14 +294,14 @@ function bindUI() {
     const code = $('#joinCode').value.trim().toUpperCase()
     const name = $('#joinName').value.trim()
     if (!st.client) return app.toast('서버가 아직 설정되지 않았어요')
-    if (!name) return app.toast('근무표 주인에게 보일 이름을 넣어 주세요')
+    if (!name) return app.toast('이름을 넣어 주세요')
     if (!CODE_RE.test(code)) return app.toast('코드 6자리를 확인해 주세요')
     try { localStorage.setItem('shiftwork-join-name', name) } catch (e) {}
     if (!st.client) return app.toast('서버가 아직 설정되지 않았어요')
     if (!st.user) {
       // 공유받는 사람은 메일 없이 익명으로 들어온다
       const { data, error } = await st.client.auth.signInAnonymously()
-      if (error) return fail(error, /anonymous/i.test(error.message || '') ? '공유 참여 기능이 서버에서 아직 꺼져 있어요(Supabase 익명 로그인)' : '참여하지 못했어요. 잠시 뒤 다시 해 주세요')
+      if (error) return fail(error, /anonymous/i.test(error.message || '') ? '지금은 초대 코드로 볼 수 없어요' : '참여하지 못했어요. 잠시 뒤 다시 해 주세요')
       st.user = data.user
     }
     const { error } = await st.client.rpc('join_with_code', { p_code: code, p_name: name })
@@ -345,7 +345,7 @@ function bindUI() {
   // 서버에 연결된 주인은 진짜 초대 코드를 쓴다(아니면 앱의 시연용 코드)
   const demoNew = $('#newInvite').onclick
   const demoCopy = $('#copyCode').onclick
-  const needLogin = () => { app.toast('계정에서 로그인하면 초대 코드를 만들 수 있어요'); app.openSub ? app.openSub('account') : app.setScreen('settings') }
+  const needLogin = () => { app.toast('먼저 로그인해 주세요'); app.openSub ? app.openSub('account') : app.setScreen('settings') }
   $('#newInvite').onclick = (e) => (isOwnerOnline() ? createInvite() : st.client ? needLogin() : demoNew?.(e))
   $('#copyCode').onclick = async (e) => {
     if (!isOwnerOnline()) return st.client ? needLogin() : demoCopy?.(e)
@@ -387,16 +387,16 @@ async function ensureViewLink() {
 }
 
 function renderShareOpts() {
-  $('#shareCodeSub').textContent = `앱에서 계속 봐요 · ${app.data.invite}`
+  $('#shareCodeSub').textContent = `앱에서 · ${app.data.invite}`
   const v = $('#shareView')
-  if (st.viewLink) { v.disabled = false; $('#shareViewSub').textContent = `앱 없이 바로 봐요 · ${kTime(new Date(st.viewLink.expires_at))}까지` }
+  if (st.viewLink) { v.disabled = false; $('#shareViewSub').textContent = `앱 없이 · ${kTime(new Date(st.viewLink.expires_at))}까지` }
   else if (st.viewLinkFailed) { v.disabled = false; $('#shareViewSub').textContent = '못 만들었어요 · 눌러서 다시' }
   else { v.disabled = true; $('#shareViewSub').textContent = '링크 만드는 중…' }
 }
 
 function shareText(kind) {
   const base = webBase(), code = app.data.invite, until = st.inviteExpires ? ` (${kDate(st.inviteExpires)}까지)` : ''
-  if (kind === 'view') return `교대온 근무표예요. 눌러서 바로 볼 수 있어요 (${kTime(new Date(st.viewLink.expires_at))}까지)\n${base}view.html?t=${st.viewLink.token}`
+  if (kind === 'view') return `교대온 근무표 (${kTime(new Date(st.viewLink.expires_at))}까지)\n${base}view.html?t=${st.viewLink.token}`
   if (kind === 'code') return `교대온 초대 코드: ${code}\n앱의 설정 > 초대 코드로 보기에서 넣어 주세요${until}`
   return `교대온으로 제 근무표를 같이 봐요.\n\n1) 앱 받기\n갤럭시: ${base}downloads/\n아이폰: ${base} 를 Safari로 열고 공유 → 홈 화면에 추가\n\n2) 앱의 설정 > 초대 코드로 보기에서 코드 ${code} 넣기${until}`
 }
@@ -408,7 +408,7 @@ function sendShare(kind) {
   if (kind === 'view' && !st.viewLink) return st.viewLinkFailed ? ensureViewLink() : undefined
   const text = shareText(kind)
   const close = () => $('#modal').classList.remove('open')
-  const copied = () => { close(); app.toast('복사했어요. 카카오톡이나 문자에 붙여 넣어 주세요') }
+  const copied = () => { close(); app.toast('복사했어요. 붙여 넣어 보내세요') }
   const copy = () => (navigator.clipboard?.writeText ? navigator.clipboard.writeText(text).then(copied, () => fallbackCopy(text, copied)) : fallbackCopy(text, copied))
   if (bridgeShare()) { try { window.ShiftBridge.share(text); return close() } catch (e) { console.warn('[교대온] 공유', e) } }
   if (canShare() && !window.ShiftBridge) return navigator.share({ text }).then(close, (e) => { if (e?.name !== 'AbortError') copy() })
@@ -417,7 +417,7 @@ function sendShare(kind) {
 
 function openShareSheet() {
   $('#sheetTitle').textContent = '누구에게 보낼까요?'
-  $('#modalText').textContent = canShare() ? '고르면 카카오톡·문자로 바로 보낼 수 있어요' : '고르면 복사돼요. 카카오톡이나 문자에 붙여 넣어 주세요'
+  $('#modalText').textContent = canShare() ? '' : '고르면 복사돼요'
   $('#shareOpts').hidden = false
   $('#copyAgain').hidden = true
   $('#modal .demo').hidden = true // "시제품이라 동작하지 않아요" 안내는 서버 없는 모드에서만
@@ -584,7 +584,7 @@ function renderAlarm() {
     else delete card.dataset.shift
   } else {
     $('#alarmNext').textContent = '켜 둔 알람이 없어요'
-    $('#alarmNextSub').textContent = '아래에서 근무마다 켜 주세요'
+    $('#alarmNextSub').textContent = ''
     delete card.dataset.shift
   }
   const warn = $('#alarmWarn')
@@ -612,7 +612,7 @@ async function createInvite() {
   app.cache()
   st.inviteReady = true
   $('#inviteCode').textContent = data
-  $('#inviteInfo').textContent = '7일 동안 쓸 수 있어요. 받은 사람은 설정 > 초대 코드로 보기에서 넣으면 돼요'
+  $('#inviteInfo').textContent = `${kDate(st.inviteExpires)}까지`
   app.toast('초대 코드를 만들었어요')
 }
 
@@ -671,14 +671,14 @@ function renderIos() {
   const ready = !!shortcutUrl()
   $('#lockCopy').disabled = !ready
   $('#lockState').textContent = ready
-    ? '잠금 화면에 오늘 근무가 늘 보여요. 무료 앱 Scriptable을 써요.'
-    : '로그인하거나 초대 코드로 참여하면 쓸 수 있어요(위젯이 서버에서 근무표를 읽어요).'
+    ? '무료 앱 Scriptable이 필요해요'
+    : '로그인하거나 초대 코드를 넣으면 쓸 수 있어요'
   if (!ready) $('#lockCode').hidden = true
   const url = shortcutUrl()
   $('#iosCopy').disabled = !url
   $('#iosState').textContent = url
-    ? '단축어를 만들면 제어 센터 버튼을 눌러 오늘·내일 근무를 알림으로 볼 수 있어요.'
-    : '로그인하거나 초대 코드로 참여하면 쓸 수 있어요(단축어가 서버에서 근무표를 읽어요).'
+    ? ''
+    : '로그인하거나 초대 코드를 넣으면 쓸 수 있어요'
   if (!url) $('#iosUrl').hidden = true
 }
 
@@ -707,14 +707,14 @@ function renderAccount() {
   const login = $('#acctLogin')
   const out = $('#acctOut')
   if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
-    state.textContent = '서버가 아직 설정되지 않아 근무표가 이 기기에만 저장돼요.'
+    state.textContent = '이 기기에만 저장돼요'
     login.hidden = true
     out.hidden = true
     app.menu?.('acct', '이 기기에만')
     return
   }
   if (!st.user) {
-    state.textContent = '로그인하면 근무표가 저장되고 다른 사람과 공유할 수 있어요.'
+    state.textContent = ''
     login.hidden = false
     out.hidden = true
     app.menu?.('acct', '로그인 안 함')
@@ -723,7 +723,7 @@ function renderAccount() {
   }
   if (st.user.is_anonymous) {
     // 연결 끊기는 설정 > 공유받은 근무표 한 곳에만 둔다
-    state.textContent = st.role === 'viewer' ? '초대 코드로 공유받은 근무표를 보는 중이에요(읽기 전용). 연결 끊기는 설정 > 공유받은 근무표에 있어요.' : '초대 코드는 설정 > 초대 코드로 보기에서 넣어 주세요'
+    state.textContent = st.role === 'viewer' ? '초대 코드로 보는 중' : ''
     login.hidden = true
     out.hidden = st.role === 'viewer'
     out.textContent = '처음으로 돌아가기'
@@ -732,7 +732,7 @@ function renderAccount() {
   }
   out.textContent = '로그아웃'
   const who = st.user.email || '이 계정'
-  state.textContent = st.role === 'viewer' ? `${who}로 공유받은 근무표를 보는 중이에요(읽기 전용)` : `${who}로 로그인했어요. 내 근무표가 서버에 저장돼요`
+  state.textContent = st.role === 'viewer' ? `${who} · 공유받은 근무표 보는 중` : who
   login.hidden = true
   out.hidden = false
   app.menu?.('acct', who)
@@ -747,7 +747,7 @@ async function renderFamily() {
   }
   if (!isOwnerOnline()) {
     // 서버가 있는데 로그인 전이면 시연용 코드 대신 로그인 안내
-    if (st.client && st.role !== 'viewer') $('#inviteInfo').textContent = '계정에서 로그인하면 초대 코드를 만들 수 있어요'
+    if (st.client && st.role !== 'viewer') $('#inviteInfo').textContent = '로그인하면 만들 수 있어요'
     return
   }
   if (!st.inviteReady) {
@@ -760,11 +760,11 @@ async function renderFamily() {
       st.inviteExpires = d
       st.inviteReady = true
       $('#inviteCode').textContent = live.code
-      $('#inviteInfo').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일까지 쓸 수 있어요. 받은 사람은 설정 > 초대 코드로 보기에서 넣으면 돼요`
+      $('#inviteInfo').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일까지`
     } else {
       app.data.invite = ''
       $('#inviteCode').textContent = '아직 코드가 없어요'
-      $('#inviteInfo').textContent = '코드 만들기를 누르면 7일 동안 쓸 수 있는 코드가 생겨요'
+      $('#inviteInfo').textContent = ''
     }
     app.cache()
   }

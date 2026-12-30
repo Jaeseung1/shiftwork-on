@@ -59,7 +59,7 @@ async function login(p, email) {
   check('가입하면 확인 메일 안내', A.signupState.includes('가입 확인 메일'), A.signupState)
   check('확인 전 로그인은 안내', A.unconfirmedToast.includes('확인 링크'), A.unconfirmedToast)
   check('틀린 비밀번호 거절', A.wrongToast.includes('맞지 않'), A.wrongToast)
-  check('A 로그인 상태 문구', (await txt(A, '#acctState')).includes('내 근무표가 서버'), await txt(A, '#acctState'))
+  check('A 로그인 상태 문구', (await txt(A, '#acctState')) === 'a@test.kr', await txt(A, '#acctState'))
   check('A 근무표 서버 생성', sql("select count(*) from schedules") === '1', sql("select anchor_date||' '||anchor_shift from schedules"))
   // 2. A가 15일을 야근으로
   await A.click('.nav button[data-screen="calendar"]'); await A.click('.calday[data-date="2026-11-15"]'); await A.click('#seg button[data-v="야"]'); await wait(900)
@@ -97,7 +97,7 @@ async function login(p, email) {
   // 갤럭시 앱 1.6: 폰 공유 창(ShiftBridge.share)으로 보냄
   await A.evaluate(() => { window.ShiftBridge = { shared: [], share(t) { this.shared.push(t) } } })
   await A.click('#copyCode'); await wait(300)
-  check('앱 1.6은 공유 창 안내', (await txt(A, '#modalText')).includes('바로 보낼'), await txt(A, '#modalText'))
+  check('앱 1.6은 복사 안내 없음', (await txt(A, '#modalText')) === '', await txt(A, '#modalText'))
   await A.click('#shareCode'); await wait(200)
   const appShared = await A.evaluate(() => window.ShiftBridge.shared)
   check('앱 1.6은 폰 공유 창으로 보냄', appShared.length === 1 && appShared[0].includes(`초대 코드: ${code}`) && await A.evaluate(() => !document.querySelector('#modal').classList.contains('open')), appShared.join(' / '))
@@ -170,7 +170,7 @@ async function login(p, email) {
   check('B(공유받은 사람)는 알람 소리 칸도 안 보임', await B.evaluate(() => getComputedStyle(document.querySelector('#alarmSoundPanel')).display === 'none'))
   check('B 앱에 알람 끄기 전달', await B.evaluate(() => window.ShiftBridge.calls.filter((c) => c[0] === 'owner').at(-1)?.[1] === false))
   check('B 설정: 연결 끊기 버튼은 공유 탭에만', await B.evaluate(() => document.querySelector('#acctOut').hidden))
-  check('B 계정 문구(코드로 참여)', (await txt(B, '#acctState')).includes('초대 코드로 공유받은 근무표'), await txt(B, '#acctState'))
+  check('B 계정 문구(코드로 참여)', (await txt(B, '#acctState')) === '초대 코드로 보는 중', await txt(B, '#acctState'))
   await B.click('.nav button[data-screen="calendar"]')
   check('B에게 A의 15일 야근 보임', (await B.getAttribute('.calday[data-date="2026-11-15"]', 'aria-label')).endsWith('야근') && (await txt(B, '.calday[data-date="2026-11-15"] .tag')) === '야', await B.getAttribute('.calday[data-date="2026-11-15"]', 'aria-label'))
   await B.click('.calday[data-date="2026-11-16"]'); await wait(200)
@@ -215,7 +215,7 @@ async function login(p, email) {
   await open(B, 'family'); await B.click('#leaveBtn'); await wait(900)
   check('B 나간 뒤 읽기 전용 해제', !(await B.evaluate(() => document.documentElement.hasAttribute('data-readonly'))))
   check('B 나간 뒤 members 0', sql("select count(*) from members") === '0')
-  check('B 나간 뒤 처음 상태(로그인 전)', (await txt(B, '#acctState')).includes('로그인하면'), await txt(B, '#acctState'))
+  check('B 나간 뒤 처음 상태(로그인 전)', (await txt(B, '#mv-acct')) === '로그인 안 함' && !(await B.evaluate(() => document.querySelector('#acctLogin').hidden)), await txt(B, '#acctState'))
   // 8. 서버 없는 모드
   const L = await ctx(b)
   await L.goto('http://127.0.0.1:' + (process.env.LOCAL_PORT || 8766) + '/'); await wait(300)

@@ -1,4 +1,4 @@
--- 보기 전용 링크 시험: 주인만 만들고, 로그인 없이 읽고, 1시간 뒤 막힘
+-- 보기 전용 링크 시험: 주인만 만들고, 로그인 없이 이번 주 7일만 읽고, 1시간 뒤 막힘
 \set ON_ERROR_STOP 0
 \set QUIET 1
 insert into auth.users values ('dddddddd-0000-0000-0000-000000000004'), ('eeeeeeee-0000-0000-0000-000000000005') on conflict do nothing;
@@ -9,7 +9,9 @@ grant all on vresult to anon, authenticated;
 -- D: 근무표 주인
 set role authenticated; set request.jwt.claim.sub = 'dddddddd-0000-0000-0000-000000000004';
 insert into public.schedules (anchor_date, anchor_shift) values ((now() at time zone 'Asia/Seoul')::date, '야');
-insert into public.overrides (schedule_id, day, shift) select id, (now() at time zone 'Asia/Seoul')::date + 1, '휴' from public.schedules where owner_id = auth.uid();
+insert into public.overrides (schedule_id, day, shift) select id, (now() at time zone 'Asia/Seoul')::date - (extract(isodow from (now() at time zone 'Asia/Seoul')::date)::int - 1) + 6, '휴' from public.schedules where owner_id = auth.uid();
+insert into public.overrides (schedule_id, day, shift) select id, (now() at time zone 'Asia/Seoul')::date + 10, '일' from public.schedules where owner_id = auth.uid();
+insert into public.overrides (schedule_id, day, shift) select id, (now() at time zone 'Asia/Seoul')::date - 10, '일' from public.schedules where owner_id = auth.uid();
 select create_view_link() as link \gset
 select (:'link'::json ->> 'token') as vtoken, (:'link'::json ->> 'expires_at') as vexp \gset
 insert into vresult select 'D 링크 만들기', :'vtoken' ~ '^[0-9a-f-]{36}$', :'link';
@@ -26,8 +28,12 @@ reset role;
 
 -- anon: 링크로 읽기만
 set role anon; set request.jwt.claim.sub = '';
-insert into vresult select 'anon 링크로 근무표 읽기', (view_schedule(:'vtoken') ->> 'anchor_shift') = '야', coalesce(view_schedule(:'vtoken')::text, 'null');
-insert into vresult select 'anon 바꾼 근무도 받음', json_array_length(view_schedule(:'vtoken') -> 'overrides') = 1, coalesce((view_schedule(:'vtoken') -> 'overrides')::text, 'null');
+insert into vresult select 'anon 링크로 이번 주 7일 받음', json_array_length(view_schedule(:'vtoken') -> 'days') = 7, coalesce(view_schedule(:'vtoken')::text, 'null');
+insert into vresult select 'anon 월요일부터', extract(isodow from (view_schedule(:'vtoken') ->> 'week_start')::date) = 1 and (view_schedule(:'vtoken') -> 'days' -> 0 ->> 'day') = (view_schedule(:'vtoken') ->> 'week_start'), coalesce(view_schedule(:'vtoken') ->> 'week_start', 'null');
+insert into vresult select 'anon 오늘 근무(순환 계산)', exists (select 1 from json_array_elements(view_schedule(:'vtoken') -> 'days') e where e ->> 'day' = (now() at time zone 'Asia/Seoul')::date::text and e ->> 'shift' = '야') or extract(isodow from (now() at time zone 'Asia/Seoul')::date) = 7, coalesce((view_schedule(:'vtoken') -> 'days')::text, 'null');
+insert into vresult select 'anon 이번 주 바꾼 근무 반영', exists (select 1 from json_array_elements(view_schedule(:'vtoken') -> 'days') e where e ->> 'day' = ((now() at time zone 'Asia/Seoul')::date - (extract(isodow from (now() at time zone 'Asia/Seoul')::date)::int - 1) + 6)::text and e ->> 'shift' = '휴'), coalesce((view_schedule(:'vtoken') -> 'days')::text, 'null');
+insert into vresult select 'anon 기준일·순환 안 줌', (view_schedule(:'vtoken') -> 'anchor_date') is null and (view_schedule(:'vtoken') -> 'anchor_shift') is null and (view_schedule(:'vtoken') -> 'overrides') is null, coalesce(view_schedule(:'vtoken')::text, 'null');
+insert into vresult select 'anon 다른 주 근무 안 줌', position(((now() at time zone 'Asia/Seoul')::date + 10)::text in view_schedule(:'vtoken')::text) = 0 and position(((now() at time zone 'Asia/Seoul')::date - 10)::text in view_schedule(:'vtoken')::text) = 0, coalesce(view_schedule(:'vtoken')::text, 'null');
 insert into vresult select 'anon 만료 시각도 받음', (view_schedule(:'vtoken') ->> 'expires_at') is not null, coalesce(view_schedule(:'vtoken') ->> 'expires_at', 'null');
 insert into vresult select 'anon 틀린 토큰은 빈 값', view_schedule(gen_random_uuid()) is null, coalesce(view_schedule(gen_random_uuid())::text, 'null');
 do $$ begin perform public.create_view_link(); insert into vresult values ('anon 링크 못 만듦', false, 'created');
